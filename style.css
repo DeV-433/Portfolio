@@ -292,7 +292,7 @@ nav a {
 .notebook,
 .card,
 .readout {
-  border-radius: 18px;
+  border-radius: 24px;
   padding: clamp(24px, 3vw, 50px);
 }
 .notebook,
@@ -325,7 +325,7 @@ nav a {
 .tabs button,
 .steps button {
   padding: 8px 14px;
-  border-radius: 7px;
+  border-radius: 13px;
   font-size: 14px;
 }
 .tabs [aria-pressed="true"],
@@ -367,7 +367,7 @@ nav a {
   border: 1px solid var(--line);
   width: 42px;
   height: 42px;
-  border-radius: 8px;
+  border-radius: 14px;
 }
 .keys strong {
   font-size: 14px;
@@ -384,7 +384,7 @@ nav a {
   padding: 9px 14px;
   font-weight: 700;
   font-size: 14px;
-  border-radius: 8px;
+  border-radius: 14px;
 }
 .panel {
   position: relative;
@@ -443,7 +443,7 @@ nav a {
   background: var(--paper);
   position: relative;
   padding: 13px;
-  border-radius: 12px;
+  border-radius: 18px;
   border: 1px solid var(--line);
 }
 .trail [aria-pressed="true"] svg {
@@ -458,7 +458,7 @@ nav a {
   padding: 32px;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 24px;
 }
 #journey article svg {
   color: var(--accent);
@@ -543,7 +543,6 @@ footer .email {
   margin-top: 16px;
 }
 .foot {
-  border-top: 1px solid var(--line);
   gap: 30px;
 }
 .foot > a:last-child {
@@ -634,7 +633,8 @@ footer .email {
     width: 100%;
     padding: 16px 6% 26px;
     background: var(--paper);
-    border-bottom: 1px solid var(--line);
+    border-radius: 0 0 24px 24px;
+    box-shadow: 0 14px 20px var(--lo);
   }
   nav.open {
     display: block;
@@ -1040,146 +1040,6 @@ footer {
     padding-top: 14px;
   }
 }
-.tour-title,
-.tour-controls,
-.tour ol {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.tour-title {
-  font:
-    650 21px Tight,
-    sans-serif;
-  letter-spacing: -0.03em;
-}
-.tour-title svg {
-  color: var(--accent);
-}
-.tour-title span,
-.tour-controls span {
-  font:
-    500 12px ui-monospace,
-    monospace;
-  color: var(--muted);
-  letter-spacing: 0;
-  margin-left: auto;
-}
-/* Stack the examples in one grid cell so the tallest sets the controls' position. */
-.tour-pages {
-  display: grid;
-}
-.tour-page {
-  grid-area: 1/1;
-}
-.tour-page[aria-hidden="true"] {
-  visibility: hidden;
-}
-.tour-page[aria-hidden="false"] {
-  animation: enter 0.45s backwards;
-}
-.tour-page[aria-hidden="true"] li:after {
-  animation: none;
-}
-.tour h2 {
-  font-size: clamp(22px, 2vw, 30px);
-  letter-spacing: -0.035em;
-  line-height: 1.18;
-  margin: 32px 0 22px;
-  display: flex;
-  align-items: center;
-}
-.tour ol {
-  padding: 20px 0;
-  gap: 0;
-  margin: 0;
-  border-radius: 14px;
-  background: radial-gradient(var(--edge) 0.85px, transparent 1px) 0 0/12px 12px;
-}
-.tour li {
-  position: relative;
-  flex: 1;
-  display: grid;
-  justify-items: center;
-  gap: 9px;
-  font:
-    650 13px Manrope,
-    sans-serif;
-}
-.tour li svg {
-  position: relative;
-  z-index: 1;
-  width: 50px;
-  height: 50px;
-  padding: 12px;
-  border: 1px solid var(--edge);
-  border-radius: 15px;
-  background: var(--paper);
-  color: var(--accent);
-  box-shadow: 0 4px 12px #21357916;
-}
-.tour li:nth-child(2) svg {
-  background: linear-gradient(120deg, #199881, #0a5462);
-  color: white;
-}
-.tour li:not(:last-child):before,
-.tour li:not(:last-child):after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 25px;
-  width: 100%;
-  height: 1px;
-  background: var(--accent);
-  opacity: 0.46;
-}
-.tour li:not(:last-child):after {
-  height: 6px;
-  top: 22px;
-  border-radius: 50%;
-  width: 6px;
-  opacity: 0;
-  animation: route 1s ease-in-out forwards 0.25s;
-}
-.tour li:nth-child(2):after {
-  animation-delay: 1.05s;
-}
-@keyframes route {
-  20%,
-  80% {
-    opacity: 1;
-  }
-  to {
-    left: 150%;
-    opacity: 0;
-  }
-}
-.tour p {
-  margin: 22px 0;
-  color: var(--muted);
-  font-size: clamp(15px, 1.15vw, 17px);
-  line-height: 1.65;
-}
-.tour-controls {
-  border-top: 1px solid var(--edge);
-  padding-top: 18px;
-}
-.tour-controls a {
-  margin-right: auto;
-  font:
-    13px ui-monospace,
-    monospace;
-  color: var(--accent);
-}
-.tour-controls span {
-  margin: 0;
-}
-.tour-controls button {
-  border: 1px solid var(--edge);
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-}
 @media (max-aspect-ratio: 1/1), (max-width: 720px) {
   #home {
     height: auto;
@@ -1196,34 +1056,5 @@ footer {
     position: relative;
     inset: auto;
     translate: none;
-  }
-  .tour {
-    width: 100%;
-    padding: 20px;
-    border-radius: 18px;
-  }
-  .tour h2 {
-    margin: 21px 0 16px;
-  }
-  .tour ol {
-    padding: 16px 0;
-  }
-  .tour p {
-    font-size: 14px;
-    margin: 16px 0;
-  }
-  .tour-controls {
-    padding-top: 14px;
-  }
-  .tour-title span,
-  .tour-controls span,
-  .tour-controls a {
-    font-size: 11px;
-  }
-  .tour li {
-    font-size: 12px;
-  }
-  .tour-title {
-    font-size: 18px;
   }
 }

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { motion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { motion, useSpring } from "motion/react";
 import preset from "./aurora.json";
 import "./icon-swap.css";
 
@@ -103,5 +103,73 @@ export function CopyMark({ copied }) {
         strokeDashoffset={copied ? 0 : 1}
       />
     </svg>
+  );
+}
+
+const spring = { stiffness: 380, damping: 31, mass: 0.55 };
+
+export function CursorFollower() {
+  const ring = useRef(null);
+  const x = useSpring(0, spring);
+  const y = useSpring(0, spring);
+
+  useEffect(() => {
+    const el = ring.current;
+    const media = matchMedia(
+      "(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)",
+    );
+    function hide() {
+      el.removeAttribute("data-visible");
+      el.removeAttribute("data-down");
+    }
+    function move(event) {
+      if (event.pointerType !== "mouse") return hide();
+      if (!el.hasAttribute("data-visible")) {
+        x.jump(event.clientX);
+        y.jump(event.clientY);
+        el.dataset.visible = "";
+      } else {
+        x.set(event.clientX);
+        y.set(event.clientY);
+      }
+    }
+    function over(event) {
+      el.toggleAttribute(
+        "data-hover",
+        !!event.target.closest("button, a, .bio-window, .heatmap i"),
+      );
+    }
+    function press(event) {
+      el.toggleAttribute("data-down", event.type === "pointerdown");
+    }
+    let controller;
+    function sync() {
+      controller?.abort();
+      hide();
+      if (!media.matches) return;
+      controller = new AbortController();
+      const options = { signal: controller.signal, passive: true };
+      document.addEventListener("pointermove", move, options);
+      document.addEventListener("pointerover", over, options);
+      document.addEventListener("pointerdown", press, options);
+      document.addEventListener("pointerup", press, options);
+      document.addEventListener("pointercancel", hide, options);
+      document.documentElement.addEventListener("pointerleave", hide, options);
+      window.addEventListener("blur", hide, options);
+    }
+    sync();
+    media.addEventListener("change", sync);
+    return () => {
+      controller?.abort();
+      media.removeEventListener("change", sync);
+    };
+  }, [x, y]);
+  return (
+    <motion.div
+      className="cursor-ring"
+      aria-hidden="true"
+      ref={ring}
+      style={{ x, y }}
+    />
   );
 }

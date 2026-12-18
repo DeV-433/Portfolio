@@ -127,7 +127,11 @@ footer .email {
 .foot {
   margin-top: 62px;
   padding-block: 18px;
-  border-bottom: 1px solid var(--line);
+  background:
+    linear-gradient(90deg, transparent, var(--line) 18% 82%, transparent) top /
+      100% 1px no-repeat,
+    linear-gradient(90deg, transparent, var(--line) 18% 82%, transparent)
+      bottom / 100% 1px no-repeat;
   font-size: 14px;
   flex-wrap: wrap;
 }
@@ -270,8 +274,7 @@ footer .email {
   margin-top: auto;
 }
 .personal a svg,
-.facts a svg,
-.walkthrough summary svg {
+.facts a svg {
   transition: transform 0.3s;
 }
 .personal a:hover svg {
@@ -282,40 +285,6 @@ footer .email {
 }
 .status {
   width: fit-content;
-}
-.walkthrough {
-  margin-top: 38px;
-  border-block: 1px solid var(--line);
-}
-.walkthrough summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 21px 0;
-  font-weight: 700;
-  cursor: pointer;
-}
-.walkthrough summary:hover {
-  color: var(--accent);
-}
-.walkthrough[open] summary svg {
-  transform: rotate(90deg);
-}
-.tour {
-  max-width: 690px;
-  margin: 8px auto 32px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  padding: clamp(14px, 3vw, 36px);
-  border-radius: 18px;
-  --edge: var(--line);
-  animation: enter 0.42s backwards;
-}
-.tour-controls {
-  gap: 9px;
-}
-.tour-controls button {
-  flex-shrink: 0;
 }
 .facts a {
   display: flex;
@@ -364,21 +333,6 @@ footer .email {
   .horizon .line,
   .clock {
     font-size: 12px;
-  }
-  .tour-controls a svg:first-child {
-    display: none;
-  }
-  .tour-controls {
-    gap: 5px;
-  }
-  .tour-title {
-    gap: 6px;
-  }
-  .tour-title span {
-    font-size: 10px;
-  }
-  .tour li {
-    font-size: 11px;
   }
 }
 .orbit {
@@ -441,7 +395,6 @@ main
     .profile .identity .socials a,
     .profile .actions > a:last-child,
     .profile .email button,
-    .tour-controls button,
     .ghost,
     .profile .links a
   ) {
@@ -500,7 +453,6 @@ main
     .readout button,
     .base a,
     .identity a,
-    .tour-controls button,
     .tools .mode,
     .ghost,
     .profile .email button,
@@ -521,7 +473,6 @@ main
     .keys button,
     .readout button,
     .trail button,
-    .tour-controls button,
     .bio-tabs button,
     .tabs button,
     .steps button
@@ -545,7 +496,6 @@ main
     .profile .links a,
     .keys button,
     .readout button,
-    .tour-controls button,
     .bio-tabs button,
     .tabs button,
     .steps button
@@ -562,8 +512,7 @@ main
     .base a,
     .identity a,
     .profile .email button,
-    .readout button,
-    .tour-controls button
+    .readout button
   ):active {
   scale: 0.91;
 }
@@ -574,7 +523,6 @@ main .btn:not(.ghost):active {
 }
 .readout,
 #journey article,
-.tour,
 .personal {
   box-shadow: var(--panel-shadow);
   border-color: transparent;
@@ -722,24 +670,23 @@ footer#contact::before {
     background-color 0.55s,
     border-color 0.5s;
 }
+/* A narrow wash of light follows the curve without a center ornament. */
 .block::after,
 footer#contact::after {
   content: "";
   position: absolute;
-  top: 0;
-  left: 50%;
-  translate: -50% 0;
-  width: clamp(130px, 18vw, 290px);
-  height: 24px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--accent) 39%,
-    var(--accent) 61%,
-    transparent
-  );
-  mask: url("./horizon.svg") center top/100% 100% no-repeat;
+  inset: 0 0 auto;
+  height: var(--corner);
+  border-radius: var(--corner) var(--corner) 0 0;
   pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 44% 95% at 50% 0%,
+      color-mix(in srgb, var(--accent) 7%, transparent),
+      transparent
+    ),
+    linear-gradient(90deg, transparent 12%, var(--accent), transparent 88%)
+      top / 100% 1px no-repeat;
 }
 #skills .columns {
   align-items: start;
@@ -758,61 +705,32 @@ footer#contact::after {
 }
 .rail {
   position: absolute;
-  inset: auto 5% 0;
+  inset: auto 0 0;
   height: 3px;
+  overflow: hidden;
   pointer-events: none;
-  background: var(--line);
-  border-radius: 8px;
+  background: linear-gradient(var(--line), var(--line)) bottom / 100% 1px
+    no-repeat;
   opacity: 0;
   transition: opacity 0.25s;
 }
 header.solid .rail {
   opacity: 1;
 }
-.rail span,
-.rail b {
+.rail span {
   position: absolute;
   inset: 0;
-  transform-origin: left;
-}
-.rail span {
-  background: linear-gradient(90deg, var(--accent), #27bba1);
-  border-radius: 8px;
-  transform: scaleX(var(--progress, 0));
-}
-.rail b {
-  transform: translateX(calc(var(--progress, 0) * 100%));
-}
-.rail b:before,
-.rail i {
-  content: "";
-  position: absolute;
-  top: 50%;
-  translate: -50% -50%;
-  width: 6px;
-  height: 6px;
-  border-radius: 100%;
-  background: var(--muted);
-  outline: 2px solid var(--paper);
-}
-.rail i {
-  opacity: 0.56;
-}
-.rail i.current {
-  background: var(--accent);
-  opacity: 1;
-}
-.rail b:before {
-  width: 8px;
-  height: 8px;
-  background: #22bb9c;
-  box-shadow: 0 0 0 4px #22bb9c24;
+  border-radius: 0 99px 99px 0;
+  background: linear-gradient(
+    90deg,
+    #2799a8,
+    var(--accent) 80%,
+    #28bc9e 98%,
+    #67e4c3
+  );
+  transform: translateX(calc((var(--progress, 0) - 1) * 100%));
 }
 @media (max-width: 720px) {
-  .block::after,
-  footer#contact::after {
-    height: 17px;
-  }
   #skills .columns > div:first-child {
     padding-top: 12px;
   }
@@ -841,4 +759,48 @@ header.solid .rail {
   #home .horizon > svg {
     max-height: 180px;
   }
+}
+
+/* Keep the system pointer and use a separate spring for the trailing halo. */
+.cursor-ring {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 20;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms;
+}
+.cursor-ring[data-visible] {
+  opacity: 1;
+}
+.cursor-ring::before {
+  content: "";
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--accent) 70%, #3ae1bd);
+  background: #34d5bc0d;
+  box-shadow: 0 0 0 1px #ffffff45;
+  transition:
+    scale 320ms cubic-bezier(0.18, 1.65, 0.38, 1),
+    background-color 220ms,
+    box-shadow 220ms;
+}
+.cursor-ring[data-hover]::before {
+  scale: 1.55;
+  background: #34d5bc21;
+  box-shadow: 0 0 14px #23ba9e30;
+}
+.cursor-ring[data-down]::before {
+  scale: 0.65;
+  background: #34d5bc48;
+  transition-duration: 80ms;
+}
+:where(main:has(> #home) a, main:has(> #home) button) {
+  border-radius: 16px;
+}
+#activity .heatmap i {
+  border-radius: 28%;
 }

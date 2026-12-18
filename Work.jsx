@@ -7,7 +7,6 @@ import {
 } from "lucide-react";
 import { motion, useInView, useReducedMotion } from "motion/react";
 import { MeshGradient } from "@paper-design/shaders-react";
-import CodeTour from "./CodeTour";
 import aurora from "./aurora.json";
 export const source = "https://github.com/sreenivasivbieb/Team_Tajmahal";
 export const demo = "https://teamtajmahal.vercel.app/";
@@ -108,12 +107,6 @@ export default function Work({ night }) {
           </div>
         </div>
       </div>
-      <details className="walkthrough">
-        <summary>
-          Explore the source code <ArrowUpRight size={20} />
-        </summary>
-        <CodeTour />
-      </details>
     </section>
   );
 }

@@ -31,6 +31,7 @@ try {
     const switchBounds = await p.locator(".mode").boundingBox();
     await p.click(".mode");
     await p.waitForSelector(".profile");
+    assert.equal(await p.locator(".cursor-ring").count(), 0);
     if (width === 1366)
       assert.equal(await p.evaluate(() => document.body.scrollHeight), height);
     assert.equal(await p.evaluate(() => document.body.scrollWidth), width);
@@ -39,6 +40,7 @@ try {
     await p.waitForSelector("#home");
   }
   await p.hover("nav a:nth-child(2)");
+  assert.equal(await p.locator(".cursor-ring[data-visible]").count(), 0);
   await p.waitForFunction(
     () => document.querySelector(".slide-links span").offsetWidth > 20,
   );
@@ -99,7 +101,10 @@ try {
     "Devanshu",
     "Verma",
   ]);
-  assert.equal(await p.locator(".rail i").count(), 6);
+  assert.equal(
+    await p.locator(".rail").evaluate((el) => el.clientWidth === innerWidth),
+    true,
+  );
   await p.waitForSelector(".welcome", { state: "detached" });
   await p.reload();
   await p.waitForSelector(".personal");
@@ -114,6 +119,22 @@ try {
       );
   await p.mouse.move(30, 200);
   assert.equal(await floatState(), "running");
+  await p.waitForSelector(".cursor-ring[data-visible]", { state: "attached" });
+  await p.hover(".theme");
+  await p.waitForSelector(".cursor-ring[data-hover]", { state: "attached" });
+  await p.mouse.down();
+  assert.equal(await p.locator(".cursor-ring[data-down]").count(), 1);
+  await p.mouse.up();
+  assert.equal(await p.locator(".cursor-ring[data-down]").count(), 0);
+  await p.click(".theme");
+  await p.evaluate(() => document.fonts.ready);
+  await p.waitForFunction(
+    () =>
+      !document
+        .querySelector(".personal")
+        .getAnimations()
+        .some((a) => a.animationName === "enter"),
+  );
   const card = await p.locator(".personal").boundingBox();
   await p.mouse.move(card.x + card.width / 2, card.y + 80);
   await p.waitForFunction(() =>
@@ -168,6 +189,16 @@ try {
     assert.equal(heading[0], "unfold");
     assert.ok(heading[1] > label[1]);
   }
+  await p.evaluate(() =>
+    scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
+  );
+  await p.waitForFunction(
+    () =>
+      Math.abs(
+        document.querySelector(".rail span").getBoundingClientRect().right -
+          innerWidth,
+      ) < 1,
+  );
   await p.waitForSelector('#about h2[data-reveal="done"]');
   await p.evaluate(() =>
     document.getElementById("about").scrollIntoView({ behavior: "instant" }),
@@ -183,14 +214,8 @@ try {
     await p.locator("#about h2").evaluate((el) => getComputedStyle(el).opacity),
     "1",
   );
-  await p.locator(".walkthrough summary").click();
-  await p.waitForSelector(".tour");
-  for (const file of ["sse.go", "embeddings.ts", "llm.go"]) {
-    await p.click('.tour button[aria-label="Next question"]');
-    assert.equal(await p.innerText(".tour-controls a"), file);
-  }
-  await p.click('.tour button[aria-label="Previous question"]');
-  assert.equal(await p.innerText(".tour-controls a"), "embeddings.ts");
+  assert.equal(await p.locator("#work .source").count(), 1);
+  assert.equal(await p.locator("#work details").count(), 0);
   await p.goto(server.resolvedUrls.local[0] + "?intro=replay");
   await p.waitForSelector(".welcome");
   await p.keyboard.press("Escape");

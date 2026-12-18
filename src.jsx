@@ -32,7 +32,13 @@ import Personal from "./Personal";
 import Work, { demo, source } from "./Work";
 import activity from "./activity.json";
 
-import { Aurora, SlideLinks, IconSwap, CopyMark } from "./Interactions";
+import {
+  CursorFollower,
+  Aurora,
+  SlideLinks,
+  IconSwap,
+  CopyMark,
+} from "./Interactions";
 import "./style.css";
 import "./interactions.css";
 const email = "devanshuverma372@gmail.com";
@@ -137,13 +143,6 @@ function Header({ night, toggle, recruiter }) {
       // Read positions only after layout changes, never on each scroll event.
       limit = Math.max(1, document.documentElement.scrollHeight - innerHeight);
       stops = targets.map((item) => item.offsetTop);
-      const inset = parseFloat(
-        getComputedStyle(document.documentElement).scrollPaddingTop,
-      );
-      track.querySelectorAll("i").forEach((tick, i) => {
-        tick.style.left =
-          Math.min(100, (100 * (stops[i] - inset)) / limit) + "%";
-      });
       schedule();
     }
     const sizes = new ResizeObserver(measure);
@@ -222,14 +221,6 @@ function Header({ night, toggle, recruiter }) {
       </div>
       <div className="rail" ref={rail} aria-hidden="true">
         <span />
-        {!recruiter &&
-          sections.map((label) => (
-            <i
-              key={label}
-              className={active === label.toLowerCase() ? "current" : ""}
-            />
-          ))}
-        <b />
       </div>
     </header>
   );
@@ -809,6 +800,7 @@ function App() {
           <Recruiter />
         ) : (
           <>
+            {!welcome && <CursorFollower />}
             <Hero />
             <About />
             <Skills />
