@@ -1,0 +1,153 @@
+html:has(.welcome) {
+  overflow: hidden;
+}
+.welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  cursor: pointer;
+  color: #c3ffec;
+  animation: lift 500ms 1000ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+.curtain {
+  position: absolute;
+  inset: 0 0 -15vh;
+  background:
+    radial-gradient(
+      ellipse at 50% 43%,
+      #105059 0%,
+      #08262f 26%,
+      transparent 57%
+    ),
+    radial-gradient(ellipse at 50% 110%, #197165, transparent 58%), #030c15;
+}
+@keyframes lift {
+  from {
+    clip-path: inset(0 0 -16% 0 round 0 0 50% 50% / 0 0 15vh 15vh);
+  }
+  to {
+    clip-path: inset(0 0 100% 0 round 0 0 50% 50% / 0 0 15vh 15vh);
+  }
+}
+.currents {
+  position: absolute;
+  width: 115%;
+  height: 52vh;
+  left: -7%;
+  bottom: 4%;
+  stroke: #79ecd5;
+  stroke-width: 0.85;
+  fill: none;
+  opacity: 0.26;
+  animation: rise 1.3s ease-out both;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12vh) scaleX(1.15);
+  }
+}
+/* Both copies use the same two measured lines, even when the web font loads late. */
+.intro h1 > span,
+.opening-name > span {
+  display: block;
+  width: max-content;
+}
+.welcome + main #home .intro h1 {
+  animation-duration: 0s;
+  animation-delay: 0s;
+}
+.opening-name {
+  font:
+    650 9vw/0.94 Tight,
+    sans-serif;
+  letter-spacing: -0.064em;
+}
+.opening-name > span {
+  position: absolute;
+  transform-origin: 0 0;
+  animation:
+    land-name 0.37s 0.85s cubic-bezier(0.54, 0, 0.17, 1) both,
+    write-name 0.6s ease-out both;
+}
+.opening-name > span + span {
+  animation-delay: 0.86s, 0.13s;
+}
+@keyframes write-name {
+  from {
+    clip-path: inset(-12% 0 110% -8%);
+    opacity: 0;
+    translate: 0 0.34em;
+  }
+  to {
+    clip-path: inset(-12% -10% -16% -8%);
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes land-name {
+  0% {
+    transform: translate(var(--from-x), var(--from-y)) scale(var(--from-scale));
+    color: #c5ffec;
+  }
+  52% {
+    color: #ebfffb;
+  }
+  100% {
+    transform: none;
+    color: #ebfffb;
+  }
+}
+.meter {
+  position: absolute;
+  bottom: 10%;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font:
+    500 13px ui-monospace,
+    monospace;
+  color: #baffeb;
+  animation: fade-meter 0.22s 0.94s both;
+}
+.meter i {
+  width: min(42vw, 280px);
+  height: 2px;
+  border-radius: 10px;
+  background: #c0ffef38;
+  margin-right: 14px;
+}
+.meter i:before {
+  content: "";
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transform-origin: left;
+  background: #8effdf;
+  box-shadow: 0 0 10px #61efbd;
+  animation: charge 0.95s linear both;
+}
+@keyframes charge {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes fade-meter {
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+.welcome + main .intro > * {
+  animation-duration: 0.49s;
+  animation-delay: 0.83s;
+}
+.welcome + main .intro p {
+  animation-delay: 0.95s;
+}
+.welcome + main .intro .actions {
+  animation-delay: 1.01s;
+}

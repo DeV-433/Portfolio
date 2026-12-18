@@ -1,0 +1,839 @@
+import Welcome, { firstLanding, Mark, Name } from "./Welcome";
+import { useState, useEffect, useRef } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  ArrowUpRight,
+  ArrowDown,
+  ArrowUp,
+  Sun,
+  Moon,
+  Menu,
+  X,
+  Mail,
+  MapPin,
+  FileText,
+  ArrowLeft,
+  GraduationCap,
+  BriefcaseBusiness,
+  ChevronRight,
+  Shuffle,
+  Terminal,
+  FlaskConical,
+  Database,
+  Braces,
+  Boxes,
+  Server,
+  Trophy,
+  GitBranch,
+} from "lucide-react";
+import { siGithub, siX } from "simple-icons";
+import { MotionConfig } from "motion/react";
+import Personal from "./Personal";
+import Work, { demo, source } from "./Work";
+import activity from "./activity.json";
+
+import { Aurora, SlideLinks, IconSwap, CopyMark } from "./Interactions";
+import "./style.css";
+import "./interactions.css";
+const email = "devanshuverma372@gmail.com";
+const github = "https://github.com/DeV-433";
+const socials = [
+  ["GitHub", github, siGithub.path],
+  [
+    "LinkedIn",
+    "https://www.linkedin.com/in/devanshu-verma-283b71324/",
+    "M3 1h18q2 0 2 2v18q0 2-2 2H3q-2 0-2-2V3q0-2 2-2M4 9v11h3V9zm1.5-5a1.75 1.75 0 1 0 .01 3.5A1.75 1.75 0 0 0 5.5 4M10 9v11h3v-6c0-3 4-3 4 0v6h3v-7c0-5-5-5-7-2.7V9Z",
+  ],
+  ["X", "https://x.com/devanshu71", siX.path],
+];
+function Socials() {
+  return (
+    <div className="socials">
+      {socials.map(([name, url, path]) => (
+        <a
+          key={name}
+          href={url}
+          aria-label={name}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <svg viewBox="0 0 24 24">
+            <path fillRule="evenodd" fill="currentColor" d={path} />
+          </svg>
+        </a>
+      ))}
+      <a href={"mailto:" + email} aria-label="Email">
+        <Mail />
+      </a>
+    </div>
+  );
+}
+const sections = ["About", "Skills", "Work", "Journey", "Activity", "Contact"];
+function Status({ href }) {
+  return (
+    <a className="status" href={href}>
+      <i />
+      Open to internships
+    </a>
+  );
+}
+function Theme({ night, toggle }) {
+  return (
+    <button
+      className="theme"
+      aria-pressed={night}
+      aria-label="Dark mode"
+      title={night ? "Light mode" : "Dark mode"}
+      onClick={toggle}
+    >
+      <Sun size={17} />
+      <Moon size={17} />
+    </button>
+  );
+}
+function Header({ night, toggle, recruiter }) {
+  const [open, set] = useState(false);
+  const [stuck, stick] = useState(false);
+  const rail = useRef(null),
+    nav = useRef(null),
+    menu = useRef(null);
+  const [active, setActive] = useState("");
+  useEffect(() => {
+    const track = rail.current;
+    const targets = recruiter
+      ? []
+      : sections.map((label) => document.getElementById(label.toLowerCase()));
+    let stops = [],
+      limit = 1,
+      frame = 0,
+      lastActive = "",
+      solid = false;
+    stick(false);
+    setActive("");
+    function update() {
+      frame = 0;
+      const y = Math.max(0, window.scrollY);
+      const progress = Math.min(y / limit, 1);
+      track.style.setProperty("--progress", progress);
+      if (solid !== y > 60) {
+        solid = y > 60;
+        stick(solid);
+      }
+      const current =
+        targets[
+          progress >= 0.999
+            ? targets.length - 1
+            : stops.findLastIndex((top) => top <= y + innerHeight * 0.34)
+        ]?.id || "";
+      if (current !== lastActive) {
+        lastActive = current;
+        setActive(current);
+      }
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+    function measure() {
+      // Read positions only after layout changes, never on each scroll event.
+      limit = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+      stops = targets.map((item) => item.offsetTop);
+      const inset = parseFloat(
+        getComputedStyle(document.documentElement).scrollPaddingTop,
+      );
+      track.querySelectorAll("i").forEach((tick, i) => {
+        tick.style.left =
+          Math.min(100, (100 * (stops[i] - inset)) / limit) + "%";
+      });
+      schedule();
+    }
+    const sizes = new ResizeObserver(measure);
+    sizes.observe(document.body);
+    targets.forEach((section) => sizes.observe(section));
+    measure();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", measure);
+    return () => {
+      cancelAnimationFrame(frame);
+      sizes.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", measure);
+    };
+  }, [recruiter]);
+  useEffect(() => {
+    if (open) nav.current?.querySelector("a").focus();
+  }, [open]);
+  return (
+    <header
+      className={stuck || open ? "solid" : ""}
+      onKeyDown={(e) => {
+        if (open && e.key === "Escape") {
+          set(false);
+          menu.current.focus();
+        }
+      }}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) set(false);
+      }}
+    >
+      <a
+        className="logo"
+        href="#home"
+        aria-label="Home"
+        onClick={() => set(false)}
+      >
+        <Mark />
+      </a>
+      {!recruiter && (
+        <nav className={open ? "open" : ""} ref={nav}>
+          <SlideLinks
+            active={active}
+            labels={sections}
+            close={() => set(false)}
+          />
+        </nav>
+      )}
+      <div className="tools">
+        <a
+          href={recruiter ? "#home" : "#recruiter"}
+          className="mode"
+          onClick={() => set(false)}
+        >
+          {recruiter ? (
+            <>
+              <ArrowLeft size={16} /> Back to portfolio
+            </>
+          ) : (
+            <>
+              <BriefcaseBusiness size={16} /> Recruiter view
+            </>
+          )}
+        </a>
+        <Theme night={night} toggle={toggle} />
+        <button
+          className="menu"
+          style={recruiter ? { visibility: "hidden" } : undefined}
+          ref={menu}
+          aria-label="Menu"
+          aria-expanded={open}
+          onClick={() => set(!open)}
+        >
+          <IconSwap active={open} first={<Menu />} second={<X />} />
+        </button>
+      </div>
+      <div className="rail" ref={rail} aria-hidden="true">
+        <span />
+        {!recruiter &&
+          sections.map((label) => (
+            <i
+              key={label}
+              className={active === label.toLowerCase() ? "current" : ""}
+            />
+          ))}
+        <b />
+      </div>
+    </header>
+  );
+}
+function Hero() {
+  return (
+    <section id="home">
+      <Aurora />
+      <div className="intro">
+        <Status href="#contact" />
+        <h1>
+          <Name />
+        </h1>
+        <p>
+          AI engineer focused on retrieval,
+          <br />
+          agents and backend systems.
+        </p>
+        <div className="actions">
+          <a className="btn" href="#about">
+            Explore <ArrowDown size={18} />
+          </a>
+          <a
+            className="btn ghost"
+            href="./my_resume.pdf"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Résumé <ArrowUpRight size={18} />
+          </a>
+        </div>
+      </div>
+      <Personal />
+      <div className="base">
+        <Socials />
+      </div>
+    </section>
+  );
+}
+const notes = [
+  [
+    "Retrieval",
+    "A search for “sign in” should still find a function named authenticate. That gap between the words we use and the code we write is what drew me to semantic search.",
+  ],
+  [
+    "Agents",
+    "When an agent reads a repository, every tool call costs time. In Codrix I capped the loop at six rounds so a question can’t send it searching indefinitely.",
+  ],
+  [
+    "Reliability",
+    "A slow model shouldn’t leave someone staring at a frozen page. I stream progress from Go, retry temporary failures, and switch providers if the primary model stays unavailable.",
+  ],
+];
+function About() {
+  const [i, set] = useState(0);
+  return (
+    <section id="about" className="block">
+      <div className="label">01　/　About me</div>
+      <div className="columns">
+        <div>
+          <h2>Hi, I’m Devanshu.</h2>
+          <p>
+            I’m a B.Tech student at IIIT Naya Raipur, studying Data Science and
+            Artificial Intelligence. I spend a lot of time thinking about what
+            happens between asking an AI a question and getting a useful answer.
+          </p>
+          <p className="small">
+            My coursework in algorithms, machine learning and databases comes
+            together in Codrix.ai. Building it has taken me from parsing syntax
+            trees to running a streaming API on AWS.
+          </p>
+          <div className="facts">
+            <a
+              href="https://www.openstreetmap.org/search?query=Raipur%2C%20India"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <MapPin />
+              Raipur, India
+            </a>
+            <a href="#journey">
+              <GraduationCap />
+              May 2028 · 8.67/10
+            </a>
+          </div>
+        </div>
+        <article className="notebook">
+          <div className="terminal">
+            <Terminal />
+            devanshu / field-notes<span>● ● ●</span>
+          </div>
+          <div className="tabs">
+            {notes.map(([name], j) => (
+              <button key={name} aria-pressed={i === j} onClick={() => set(j)}>
+                {name}
+              </button>
+            ))}
+          </div>
+          <p key={i} aria-live="polite">
+            {notes[i][1]}
+          </p>
+          <button onClick={() => set((i + 1) % notes.length)}>
+            Next note <ChevronRight size={16} />
+          </button>
+        </article>
+      </div>
+    </section>
+  );
+}
+const groups = [
+  ["Languages", Braces, "Python|C++|Go|Java|SQL"],
+  ["AI & ML", FlaskConical, "RAG|LLMs|AI agents|PyTorch|TensorFlow"],
+  [
+    "Frameworks",
+    Boxes,
+    "FastAPI|React|Node.js|LangChain|LangGraph|Pydantic AI",
+  ],
+  ["Data", Database, "MySQL|Neo4j|ChromaDB|Pinecone|FAISS"],
+  ["Tools & cloud", Server, "Git|Docker|AWS|VS Code|Arduino IDE"],
+];
+const descriptions = [
+  "Scripting, model experiments and data pipelines",
+  "Algorithms and memory-conscious programming",
+  "Concurrent HTTP services and progress streams",
+  "Object-oriented application development",
+  "Queries, joins and aggregations",
+  "Retrieve evidence before generating an answer",
+  "Language models for reasoning over code",
+  "Tool selection and bounded reasoning loops",
+  "Neural network research and training",
+  "Building and training machine learning models",
+  "Typed Python APIs",
+  "Interactive web interfaces",
+  "JavaScript services and code indexing",
+  "Connecting models, retrievers and tools",
+  "Stateful workflows for agents",
+  "Typed inputs and structured agent responses",
+  "Relational data and transactions",
+  "Traversing relationships in graphs",
+  "Local vector search",
+  "Managed vector indexes",
+  "Similarity search across dense vectors",
+  "Branching and version control",
+  "Packaging services into containers",
+  "EC2 hosting and Bedrock inference",
+  "Editing and debugging code",
+  "Writing and uploading microcontroller sketches",
+];
+const inventory = groups.flatMap(([name, Icon, items], group) =>
+  items.split("|").map((item) => ({ name, Icon, item, group })),
+);
+function Skills() {
+  const [selected, pick] = useState(0);
+  const [preview, show] = useState(null);
+  const current = preview ?? selected;
+  const { name, item, Icon } = inventory[current];
+  return (
+    <section id="skills" className="block">
+      <div className="label">02　/　Technical skills</div>
+      <div className="columns">
+        <div>
+          <h2>Tech stack</h2>
+          <p>Select a technology to see how I use it.</p>
+          <div className="readout" aria-live="polite">
+            <div key={current}>
+              <small>
+                <Icon size={18} />
+                {name}
+              </small>
+              <h3>{item}</h3>
+              <p>{descriptions[current]}</p>
+            </div>
+            <button
+              aria-label="Pick a random skill"
+              title="Random skill"
+              onClick={() =>
+                pick(
+                  (selected +
+                    1 +
+                    Math.floor(Math.random() * (inventory.length - 1))) %
+                    inventory.length,
+                )
+              }
+            >
+              <Shuffle size={20} />
+            </button>
+          </div>
+        </div>
+        <div className="keys">
+          {groups.map(([name, Icon], group) => (
+            <div key={name}>
+              <strong>
+                <Icon size={16} />
+                {name}
+              </strong>
+              <div>
+                {inventory.map(
+                  (skill, i) =>
+                    skill.group === group && (
+                      <button
+                        key={i}
+                        aria-pressed={selected === i}
+                        onPointerEnter={(e) => {
+                          if (e.pointerType === "mouse") show(i);
+                        }}
+                        onPointerLeave={() => show(null)}
+                        onFocus={() => show(i)}
+                        onBlur={() => show(null)}
+                        onClick={() => pick(i)}
+                      >
+                        {skill.item}
+                      </button>
+                    ),
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+const milestones = [
+  [
+    GraduationCap,
+    "IIIT Naya Raipur",
+    "B.Tech · Expected May 2028",
+    "My degree spans statistical analysis, machine learning, databases and reinforcement learning. I’m currently at 8.67/10.",
+  ],
+  [
+    Trophy,
+    "AI for Bharat",
+    "Amazon Web Services · Prototype phase",
+    "Our team advanced to the prototype submission phase of Amazon’s AI for Bharat Hackathon. We presented Codrix.ai using AWS Bedrock, EC2 and the Converse API.",
+  ],
+  [
+    GitBranch,
+    "Codrix.ai",
+    "Code intelligence · Engineering",
+    "I built contextplus to index 36 programming languages, connected retrieval to an agent and added editable diagrams so developers could trace a code path visually.",
+  ],
+];
+function Journey() {
+  const [i, set] = useState(1);
+  const [Icon, , tag, story] = milestones[i];
+  return (
+    <section id="journey" className="block">
+      <div className="label">04　/　Journey</div>
+      <h2>Milestones</h2>
+      <div className="trail">
+        {milestones.map(([Glyph, name], j) => (
+          <button key={name} aria-pressed={j === i} onClick={() => set(j)}>
+            <Glyph />
+            {name}
+          </button>
+        ))}
+      </div>
+      <article aria-live="polite">
+        <Icon size={42} />
+        <div key={i}>
+          <strong>{tag}</strong>
+          <p>{story}</p>
+        </div>
+      </article>
+    </section>
+  );
+}
+const { days, total } = activity;
+const formatDate = (date) =>
+  new Date(date + "T00:00:00Z").toLocaleDateString("en-GB", {
+    timeZone: "UTC",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+function Calendar() {
+  const [day, select] = useState(null);
+  const weeks = Math.ceil(days.length / 7);
+  const caption = day
+    ? day[1] +
+      " contribution" +
+      (day[1] === 1 ? "" : "s") +
+      " · " +
+      formatDate(day[0])
+    : "Through " + formatDate(days.at(-1)[0]);
+  return (
+    <div className="calendar">
+      <div className="line">
+        <strong>GitHub activity</strong>
+        <a href={github} target="_blank" rel="noreferrer">
+          DeV-433 <ArrowUpRight size={15} />
+        </a>
+      </div>
+      <div
+        className="graph"
+        style={{ "--weeks": weeks }}
+        onMouseLeave={() => select(null)}
+        onBlur={() => select(null)}
+        onKeyDown={(e) => {
+          const delta = {
+            ArrowRight: 7,
+            ArrowLeft: -7,
+            ArrowUp: -1,
+            ArrowDown: 1,
+          }[e.key];
+          if (delta) {
+            e.preventDefault();
+            select(
+              days[
+                Math.min(
+                  days.length - 1,
+                  Math.max(
+                    0,
+                    (day ? days.indexOf(day) : days.length - 1) + delta,
+                  ),
+                )
+              ],
+            );
+          }
+        }}
+        tabIndex={0}
+        aria-label={
+          total + " contributions. Use arrow keys to inspect daily activity."
+        }
+      >
+        <div className="months">
+          {days.map(
+            ([date], i) =>
+              date.endsWith("-01") &&
+              i < days.length - 16 && (
+                <span style={{ gridColumn: Math.floor(i / 7) + 1 }} key={date}>
+                  {formatDate(date).split(" ")[1]}
+                </span>
+              ),
+          )}
+        </div>
+        <div className="heatmap">
+          {days.map((d) => (
+            <i
+              key={d[0]}
+              className={"lv" + d[2] + (day === d ? " chosen" : "")}
+              onMouseEnter={() => select(d)}
+              onClick={() => select(d)}
+            />
+          ))}
+        </div>
+      </div>
+      <div className="line">
+        <span>{total} contributions</span>
+        <span aria-live="polite">{caption}</span>
+      </div>
+    </div>
+  );
+}
+function Activity() {
+  return (
+    <section className="block" id="activity">
+      <div className="label">05　/　Activity</div>
+      <h2>A year in code</h2>
+      <Calendar />
+    </section>
+  );
+}
+function Email() {
+  const [copied, set] = useState(false);
+  return (
+    <div className="email" data-copied={copied}>
+      <a href={"mailto:" + email}>{email}</a>
+      <button
+        aria-label="Copy email"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(email);
+            set(true);
+            setTimeout(() => set(false), 1600);
+          } catch {
+            location.href = "mailto:" + email;
+          }
+        }}
+      >
+        <CopyMark copied={copied} />
+      </button>
+      <span role="status">{copied ? "Copied" : ""}</span>
+    </div>
+  );
+}
+function Contact() {
+  return (
+    <footer id="contact">
+      <div className="label">06　/　Contact</div>
+      <h2>Let’s talk.</h2>
+      <Email />
+      <div className="foot">
+        <Status href={"mailto:" + email} />
+        <Socials />
+        <a href="#recruiter">Recruiter view ↗</a>
+        <a href="./my_resume.pdf" target="_blank" rel="noreferrer">
+          Résumé ↗
+        </a>
+        <a href="https://leetcode.com/u/DevanshuV79">LeetCode ↗</a>
+        <a href="#home">
+          Back to top <ArrowUp size={17} />
+        </a>
+      </div>
+      <div className="signature" aria-hidden="true">
+        Devanshu Verma
+      </div>
+    </footer>
+  );
+}
+function Recruiter() {
+  return (
+    <article className="profile">
+      <div className="line identity">
+        <div>
+          <h1>Devanshu Verma</h1>
+          <p>AI Engineer · Raipur, India</p>
+        </div>
+        <Socials />
+      </div>
+      <p className="summary">
+        I build retrieval systems, AI agents and backend services. I am seeking
+        an internship in AI or software engineering.
+      </p>
+      <div className="actions">
+        <a
+          className="btn"
+          href="./my_resume.pdf"
+          target="_blank"
+          rel="noreferrer"
+        >
+          <FileText size={16} />
+          View résumé
+        </a>
+        <Email />
+        <a href="https://leetcode.com/u/DevanshuV79">LeetCode ↗</a>
+      </div>
+      <div className="brief">
+        <section>
+          <h2>Education</h2>
+          <strong>IIIT Naya Raipur</strong>
+          <p>
+            B.Tech, Data Science & Artificial Intelligence
+            <br />
+            Expected May 2028 · CGPA 8.67/10
+          </p>
+        </section>
+        <section>
+          <h2>Achievement</h2>
+          <strong>Amazon’s AI for Bharat Hackathon</strong>
+          <p>
+            Advanced to the prototype submission phase with Codrix.ai on AWS.
+          </p>
+        </section>
+        <section>
+          <h2>Selected project</h2>
+          <strong>Codrix.ai · Code intelligence</strong>
+          <p>
+            Built a code index for 36 languages using tree-sitter and Jina
+            embeddings. Developed a retrieval agent on Amazon Bedrock, a Go
+            streaming API on EC2, and a tool for generating editable
+            architecture, sequence and ER diagrams.
+          </p>
+          <div className="links">
+            <a href={demo}>Live demo ↗</a>
+            <a href={source}>Source code ↗</a>
+          </div>
+        </section>
+        <section>
+          <h2>Technical skills</h2>
+          {groups.map(([name, , items]) => (
+            <p key={name}>
+              <strong>{name}　</strong>
+              {items.split("|").join(", ")}
+            </p>
+          ))}
+        </section>
+      </div>
+      <Calendar />
+    </article>
+  );
+}
+// Observe individual rows so tall sections still unfold progressively on phones.
+function observeReveals() {
+  let previousY = scrollY;
+  const observer = new IntersectionObserver((entries) => {
+    const movingUp = scrollY < previousY;
+    previousY = scrollY;
+    for (const { target, isIntersecting, boundingClientRect } of entries) {
+      // Skip entrances above the viewport when arriving via a deep link.
+      if (!isIntersecting && boundingClientRect.bottom > 0) continue;
+      target.dataset.reveal =
+        movingUp || boundingClientRect.top < 0 ? "done" : "visible";
+      observer.unobserve(target);
+    }
+  });
+  function finish(event) {
+    if (
+      event.target.dataset.reveal === "visible" &&
+      event.animationName === "unfold"
+    ) {
+      event.target.dataset.reveal = "done";
+    }
+  }
+  document.addEventListener("animationend", finish);
+  document.addEventListener("animationcancel", finish);
+  const groups = [
+    [0, ".label"],
+    [110, "h2"],
+    [
+      210,
+      ".columns > :first-child > p:first-of-type, .trail, .calendar > .line:first-child, footer > .email",
+    ],
+    [
+      320,
+      ".columns > :first-child > p + p, .notebook, .panel, .readout, #journey article, .graph",
+    ],
+    [
+      440,
+      ".facts, .columns .actions, .calendar > .line:last-child, .foot, .signature",
+    ],
+  ];
+  function watch(element, delay) {
+    element.style.setProperty("--delay", delay + "ms");
+    element.dataset.reveal = "waiting";
+    observer.observe(element);
+  }
+  for (const section of document.querySelectorAll(".block, footer")) {
+    for (const [delay, selector] of groups) {
+      section.querySelectorAll(selector).forEach((el) => watch(el, delay));
+    }
+    section
+      .querySelectorAll(".keys > div")
+      .forEach((row, i) => watch(row, 160 + i * 95));
+  }
+  return () => {
+    observer.disconnect();
+    document.removeEventListener("animationend", finish);
+    document.removeEventListener("animationcancel", finish);
+  };
+}
+
+function App() {
+  const [welcome, setWelcome] = useState(firstLanding);
+  const [hash, route] = useState(location.hash);
+  const recruiter = hash === "#recruiter";
+  const [theme, set] = useState(() => localStorage.getItem("valley-theme"));
+  const night = theme ? theme === "dark" : recruiter;
+  const toggle = () => {
+    const value = night ? "light" : "dark";
+    localStorage.setItem("valley-theme", value);
+    set(value);
+  };
+  useEffect(() => {
+    const change = () => route(location.hash);
+    window.addEventListener("hashchange", change);
+    return () => window.removeEventListener("hashchange", change);
+  }, []);
+  useEffect(() => {
+    document.title =
+      "Devanshu Verma · " + (recruiter ? "Recruiter overview" : "AI Engineer");
+    if (recruiter || !location.hash || location.hash === "#home")
+      window.scrollTo({ top: 0, behavior: "instant" });
+    else
+      document
+        .getElementById(location.hash.slice(1))
+        ?.scrollIntoView({ behavior: "instant" });
+    if (recruiter) return;
+    return observeReveals();
+  }, [recruiter]);
+  return (
+    <MotionConfig reducedMotion="user">
+      {welcome && <Welcome finish={setWelcome} />}
+      <main inert={welcome} className={night ? "dark" : ""}>
+        <Header {...{ night, toggle, recruiter }} />
+        {recruiter ? (
+          <Recruiter />
+        ) : (
+          <>
+            <Hero />
+            <About />
+            <Skills />
+            <Work night={night} />
+            <Journey />
+            <Activity />
+            <Contact />
+          </>
+        )}
+      </main>
+    </MotionConfig>
+  );
+}
+// Preserve links shared before the move to hash-based navigation.
+const url = new URL(location.href);
+if (
+  url.searchParams.get("view") === "recruiter" ||
+  url.hash.startsWith("#r-")
+) {
+  url.searchParams.delete("view");
+  url.hash = "recruiter";
+  history.replaceState(history.state, "", url);
+} else if (url.hash === "#stack") {
+  url.hash = "skills";
+  history.replaceState(history.state, "", url);
+}
+
+createRoot(document.getElementById("root")).render(<App />);

@@ -1,0 +1,210 @@
+import { preview } from "vite";
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+const server = await preview({ preview: { host: "127.0.0.1", port: 4201 } });
+try {
+  const b = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
+  });
+  const p = await b.newPage({ reducedMotion: "reduce" });
+  p.setDefaultTimeout(4000);
+  p.on("pageerror", (e) => {
+    console.error(e);
+    process.exitCode = 1;
+  });
+  p.on("response", (r) => {
+    if (r.status() >= 400) console.error(r.url());
+  });
+  await p.goto(server.resolvedUrls.local[0]);
+  await p.waitForSelector("h1");
+  assert.equal(await p.locator(".welcome").count(), 0);
+  await p.evaluate(() => document.fonts.ready);
+  for (const [width, height] of [
+    [1366, 768],
+    [390, 844],
+    [768, 1024],
+    [320, 568],
+    [1024, 768],
+  ]) {
+    await p.setViewportSize({ width, height });
+    assert.equal(await p.evaluate(() => document.body.scrollWidth), width);
+    const switchBounds = await p.locator(".mode").boundingBox();
+    await p.click(".mode");
+    await p.waitForSelector(".profile");
+    if (width === 1366)
+      assert.equal(await p.evaluate(() => document.body.scrollHeight), height);
+    assert.equal(await p.evaluate(() => document.body.scrollWidth), width);
+    assert.deepEqual(await p.locator(".mode").boundingBox(), switchBounds);
+    await p.click(".mode");
+    await p.waitForSelector("#home");
+  }
+  await p.hover("nav a:nth-child(2)");
+  await p.waitForFunction(
+    () => document.querySelector(".slide-links span").offsetWidth > 20,
+  );
+  await p.context().grantPermissions(["clipboard-write", "clipboard-read"]);
+  await p.click(".email button");
+  await p.waitForFunction(
+    () =>
+      document.querySelector(".email [role=status]").textContent === "Copied",
+  );
+  assert.equal(await p.innerText(".email [role=status]"), "Copied");
+  assert.equal(
+    await p.evaluate(() => navigator.clipboard.readText()),
+    await p.innerText(".email a"),
+  );
+  await p.click(".foot a[href='#home']");
+  await p.setViewportSize({ width: 390, height: 844 });
+  assert.equal(
+    await p
+      .locator("#home")
+      .innerText()
+      .then((t) => t.includes("Codrix")),
+    false,
+  );
+  const face = p.locator(".bio-window");
+  await face.scrollIntoViewIfNeeded();
+  const { x, y, width } = await face.boundingBox();
+  await p.mouse.move(x + width / 2, y + 70);
+  await p.mouse.down();
+  await p.mouse.move(x + width / 2 - 95, y + 70, { steps: 12 });
+  await p.mouse.up();
+  const current = () => p.innerText(".bio-tabs [aria-selected=true]");
+  assert.equal(await current(), "Education");
+  await p.locator(".bio-tabs button").last().click();
+  assert.equal(await current(), "Activity");
+  await p.keyboard.press("ArrowRight");
+  assert.equal(await current(), "Focus");
+  await p.click(".clock");
+  assert.match(await p.innerText(".clock"), /^\d\d:\d\d IST$/);
+  await p.click(".theme");
+  assert.equal(await p.locator("main").getAttribute("class"), "dark");
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.click(".menu");
+  await p.click('nav a[href="#skills"]');
+  await p.click(".keys button:nth-child(2)");
+  assert.equal(await p.innerText(".readout h3"), "C++");
+  await p.click(".steps button:last-child");
+  await p.click(".trail button:first-child");
+  await p.focus(".graph");
+  await p.keyboard.press("ArrowLeft");
+  console.log(await p.innerText(".calendar .line:last-child"));
+  // Verify motion separately from the reduced-motion interaction checks.
+  await p.setViewportSize({ width: 1366, height: 768 });
+  await p.emulateMedia({ reducedMotion: "no-preference" });
+  await p.goto(server.resolvedUrls.local[0] + "#home");
+  await p.reload();
+  await p.waitForSelector(".welcome");
+  assert.deepEqual(await p.locator(".opening-name span").allTextContents(), [
+    "Devanshu",
+    "Verma",
+  ]);
+  assert.equal(await p.locator(".rail i").count(), 6);
+  await p.waitForSelector(".welcome", { state: "detached" });
+  await p.reload();
+  await p.waitForSelector(".personal");
+  assert.equal(await p.locator(".welcome").count(), 0);
+  const floatState = () =>
+    p
+      .locator(".personal")
+      .evaluate(
+        (el) =>
+          el.getAnimations().find((a) => a.animationName === "float-profile")
+            ?.playState,
+      );
+  await p.mouse.move(30, 200);
+  assert.equal(await floatState(), "running");
+  const card = await p.locator(".personal").boundingBox();
+  await p.mouse.move(card.x + card.width / 2, card.y + 80);
+  await p.waitForFunction(() =>
+    document
+      .querySelector(".personal")
+      .getAnimations()
+      .some((a) => a.playState === "paused"),
+  );
+  assert.equal(await floatState(), "paused");
+  await p.locator(".bio-tabs button").last().click();
+  await p.mouse.move(30, 200);
+  await p.waitForFunction(() =>
+    document
+      .querySelector(".personal")
+      .getAnimations()
+      .some(
+        (a) => a.animationName === "float-profile" && a.playState === "running",
+      ),
+  );
+  for (const id of [
+    "about",
+    "skills",
+    "work",
+    "journey",
+    "activity",
+    "contact",
+  ]) {
+    await p.evaluate(
+      (id) =>
+        document.getElementById(id).scrollIntoView({ behavior: "instant" }),
+      id,
+    );
+    await p.waitForFunction(
+      (id) =>
+        document.querySelector("#" + id + " h2").dataset.reveal === "visible",
+      id,
+    );
+    await p.waitForFunction(
+      (id) =>
+        document.querySelector(".slide-links [aria-current]")?.hash ===
+        "#" + id,
+      id,
+    );
+    const [label, heading] = await p
+      .locator("#" + id + " :is(.label,h2)")
+      .evaluateAll((nodes) =>
+        nodes.map((el) => {
+          const style = getComputedStyle(el);
+          return [style.animationName, parseFloat(style.animationDelay)];
+        }),
+      );
+    assert.equal(heading[0], "unfold");
+    assert.ok(heading[1] > label[1]);
+  }
+  await p.waitForSelector('#about h2[data-reveal="done"]');
+  await p.evaluate(() =>
+    document.getElementById("about").scrollIntoView({ behavior: "instant" }),
+  );
+  await p.waitForFunction(() => window.scrollY < window.innerHeight);
+  assert.equal(
+    await p
+      .locator("#about h2")
+      .evaluate((el) => getComputedStyle(el).animationName),
+    "none",
+  );
+  assert.equal(
+    await p.locator("#about h2").evaluate((el) => getComputedStyle(el).opacity),
+    "1",
+  );
+  await p.locator(".walkthrough summary").click();
+  await p.waitForSelector(".tour");
+  for (const file of ["sse.go", "embeddings.ts", "llm.go"]) {
+    await p.click('.tour button[aria-label="Next question"]');
+    assert.equal(await p.innerText(".tour-controls a"), file);
+  }
+  await p.click('.tour button[aria-label="Previous question"]');
+  assert.equal(await p.innerText(".tour-controls a"), "embeddings.ts");
+  await p.goto(server.resolvedUrls.local[0] + "?intro=replay");
+  await p.waitForSelector(".welcome");
+  await p.keyboard.press("Escape");
+  await p.waitForSelector(".welcome", { state: "detached" });
+  assert.equal(await p.locator("main").evaluate((el) => el.inert), false);
+  await p.goto(server.resolvedUrls.local[0] + "?view=recruiter#r-skills");
+  await p.waitForSelector(".profile");
+  assert.equal(new URL(p.url()).hash, "#recruiter");
+  await p.click(".mode");
+  await p.waitForSelector("#home");
+  await p.goto(server.resolvedUrls.local[0] + "?legacy=1#stack");
+  await p.waitForSelector("#skills");
+  assert.equal(new URL(p.url()).hash, "#skills");
+  await b.close();
+} finally {
+  await server.close();
+}

@@ -1,0 +1,107 @@
+import { useState } from "react";
+import { motion } from "motion/react";
+import preset from "./aurora.json";
+import "./icon-swap.css";
+
+// Project the five Aurora stops onto a static CSS surface. The hero has no render loop.
+const mesh = preset.colors
+  .map((color, i) => {
+    const [x, y] = preset.offsets[i];
+    return (
+      "radial-gradient(ellipse at " +
+      (50 + 100 * x) +
+      "% " +
+      (50 + 100 * y) +
+      "%, " +
+      color +
+      " 0%, transparent 46%)"
+    );
+  })
+  .join(",");
+export function Aurora() {
+  return (
+    <div
+      className="aurora"
+      style={{ backgroundImage: mesh }}
+      aria-hidden="true"
+    />
+  );
+}
+
+// Hover.dev Slide Tabs, adapted for anchors and keyboard focus.
+export function SlideLinks({ active, labels, close }) {
+  const [position, set] = useState({ left: 0, width: 0, opacity: 0 });
+  function show({ currentTarget: link }) {
+    set({ left: link.offsetLeft, width: link.offsetWidth, opacity: 1 });
+  }
+  const hide = () => set((p) => ({ ...p, opacity: 0 }));
+  return (
+    <div className="slide-links" onMouseLeave={hide} onBlur={hide}>
+      {labels.map((label) => (
+        <a
+          href={"#" + label.toLowerCase()}
+          key={label}
+          aria-current={active === label.toLowerCase() ? "location" : undefined}
+          onFocus={show}
+          onMouseEnter={show}
+          onClick={() => {
+            hide();
+            close();
+          }}
+        >
+          {label}
+        </a>
+      ))}
+      <motion.span
+        aria-hidden="true"
+        initial={false}
+        animate={position}
+        transition={{ type: "spring", stiffness: 440, damping: 34 }}
+      />
+    </div>
+  );
+}
+
+export function IconSwap({ active, first, second }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="t-icon-swap"
+      data-state={active ? "b" : "a"}
+    >
+      <span className="t-icon" data-icon="a">
+        {first}
+      </span>
+      <span className="t-icon" data-icon="b">
+        {second}
+      </span>
+    </span>
+  );
+}
+
+export function CopyMark({ copied }) {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="copy-mark"
+      aria-hidden="true"
+    >
+      <rect x="8" y="8" width="13" height="13" rx="3" />
+      <path d="M15 5V4a2 2 0 0 0-2-2H5a3 3 0 0 0-3 3v8a2 2 0 0 0 2 2h1" />
+      <path
+        pathLength="1"
+        className="tick"
+        d="m4 12 5 5L20 6"
+        strokeDasharray="1"
+        strokeDashoffset={copied ? 0 : 1}
+      />
+    </svg>
+  );
+}
