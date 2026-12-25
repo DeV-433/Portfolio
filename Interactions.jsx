@@ -39,12 +39,23 @@ export function SlideLinks({ active, labels, close }) {
   const settle = () =>
     moveTo(track.current?.querySelector('[aria-current="location"]'));
   useEffect(() => {
-    settle();
     const el = track.current;
     if (!el) return;
-    const observer = new ResizeObserver(settle);
-    observer.observe(el);
-    return () => observer.disconnect();
+    const mobile = matchMedia("(max-width: 1020px)");
+    let observer;
+    function sync() {
+      observer?.disconnect();
+      if (mobile.matches) return;
+      settle();
+      observer = new ResizeObserver(settle);
+      observer.observe(el);
+    }
+    sync();
+    mobile.addEventListener("change", sync);
+    return () => {
+      observer?.disconnect();
+      mobile.removeEventListener("change", sync);
+    };
   }, [active]);
   return (
     <div

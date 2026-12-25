@@ -99,6 +99,8 @@ export default function Work({ night }) {
                   width: "100%",
                   height: "100%",
                 }}
+                minPixelRatio={1}
+                maxPixelCount={400000}
                 colors={night ? aurora.colors.slice(0, 3) : aurora.colors}
                 speed={visible && !reduced ? aurora.speed : 0}
               />

@@ -637,7 +637,8 @@ main .trail [aria-pressed="true"] svg,
 }
 .personal:hover,
 .personal:has(:focus-visible),
-.personal:active {
+.personal:active,
+.personal[data-offscreen] {
   animation-play-state: running, paused;
 }
 .welcome + main .personal {
@@ -651,6 +652,7 @@ footer#contact {
   --sheet: var(--paper);
   --previous: var(--surface);
   --corner: clamp(28px, 4vw, 76px);
+  contain: style;
   background:
     linear-gradient(var(--previous), var(--previous)) top/100% var(--corner)
       no-repeat,

@@ -775,8 +775,23 @@ function observeReveals() {
   };
 }
 
+const pointerQuery =
+  "(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)";
+function useCustomCursor() {
+  const [enabled, setEnabled] = useState(
+    () => matchMedia(pointerQuery).matches,
+  );
+  useEffect(() => {
+    const media = matchMedia(pointerQuery);
+    const update = () => setEnabled(media.matches);
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  return enabled;
+}
 function App() {
   const [welcome, setWelcome] = useState(firstLanding);
+  const customCursor = useCustomCursor();
   const [liveActivity, setActivity] = useState(fallbackActivity);
   const [hash, route] = useState(location.hash);
   const recruiter = hash === "#recruiter";
@@ -846,7 +861,7 @@ function App() {
           <Recruiter activity={liveActivity} />
         ) : (
           <>
-            {!welcome && <CursorFollower />}
+            {!welcome && customCursor && <CursorFollower />}
             <Hero activity={liveActivity} />
             <About />
             <Skills />

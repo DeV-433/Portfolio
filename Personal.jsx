@@ -109,6 +109,7 @@ function Horizon({ page }) {
   );
 }
 export default function Personal({ activity }) {
+  const card = useRef(null);
   const profiles = [
     ...staticProfiles,
     [
@@ -131,13 +132,21 @@ export default function Personal({ activity }) {
   const [page, select] = useState(0);
   const start = useRef(null);
   const tabs = useRef(null);
+  useEffect(() => {
+    const el = card.current;
+    const observer = new IntersectionObserver(([entry]) => {
+      el.toggleAttribute("data-offscreen", !entry.isIntersecting);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
   function go(i, focus = false) {
     const next = (i + profiles.length) % profiles.length;
     select(next);
     if (focus) tabs.current.children[next].focus({ preventScroll: true });
   }
   return (
-    <aside className="personal" aria-label="About Devanshu">
+    <aside className="personal" ref={card} aria-label="About Devanshu">
       <Horizon page={page} />
       <div
         className="bio-tabs"
