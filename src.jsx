@@ -230,7 +230,6 @@ function Header({ night, toggle, recruiter, menuOpen, setMenuOpen }) {
       <div
         className={"menu-backdrop" + (open ? " open" : "")}
         aria-hidden="true"
-        onClick={() => setMenuOpen(false)}
       />
       <header
         ref={headerRef}
@@ -251,6 +250,9 @@ function Header({ night, toggle, recruiter, menuOpen, setMenuOpen }) {
             className={open ? "open" : ""}
             ref={nav}
             inert={mobileNav && !open}
+            onClick={(e) => {
+              if (mobileNav && e.target === e.currentTarget) setMenuOpen(false);
+            }}
           >
             <SlideLinks
               active={active}

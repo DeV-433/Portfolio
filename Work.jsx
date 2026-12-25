@@ -45,6 +45,7 @@ export default function Work({ night }) {
   const [index, set] = useState(0);
   const [Icon, title, body, tags] = steps[index];
   const panel = useRef();
+  const visible = useInView(panel);
   const near = useInView(panel, { once: true, margin: "400px" });
   const reduced = useReducedMotion();
   const [webgl, setWebgl] = useState(false);
@@ -103,7 +104,7 @@ export default function Work({ night }) {
                 minPixelRatio={1}
                 maxPixelCount={400000}
                 colors={night ? darkAuroraColors : aurora.colors}
-                speed={reduced ? 0 : aurora.speed}
+                speed={visible && !reduced ? aurora.speed : 0}
               />
             </Suspense>
           )}
