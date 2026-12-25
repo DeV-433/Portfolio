@@ -22,7 +22,7 @@
 .t-icon-swap[data-state="a"] .t-icon[data-icon="a"],
 .t-icon-swap[data-state="b"] .t-icon[data-icon="b"] {
   opacity: 1;
-  filter: blur(0);
+  filter: blur(0px);
   transform: scale(1);
 }
 .t-icon-swap[data-state="a"] .t-icon[data-icon="b"],

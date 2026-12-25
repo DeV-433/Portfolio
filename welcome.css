@@ -13,9 +13,9 @@ html[data-welcome] {
 /* Move the statically rounded curtain and counter-translate its stage so only compositor transforms run. */
 .curtain {
   position: absolute;
-  inset: 0 0 -15vh;
+  inset: 0 0 -15svh;
   overflow: hidden;
-  border-radius: 0 0 50% 50% / 0 0 15vh 15vh;
+  border-radius: 0 0 50% 50% / 0 0 15svh 15svh;
   will-change: transform;
   transform: translate3d(0, 0, 0);
   animation: lift 500ms 1000ms cubic-bezier(0.65, 0, 0.35, 1) both;
@@ -54,20 +54,19 @@ html[data-welcome] {
 .currents {
   position: absolute;
   width: 115%;
-  height: 52vh;
+  height: 52svh;
   left: -7%;
   bottom: 4%;
   stroke: #79ecd5;
   stroke-width: 0.85;
   fill: none;
   opacity: 0.26;
-  will-change: transform, opacity;
   animation: rise 1.3s ease-out both;
 }
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translate3d(0, 12vh, 0) scaleX(1.15);
+    transform: translate3d(0, 12svh, 0) scaleX(1.15);
   }
 }
 /* Both copies use the same two measured lines, even when the web font loads late. */
@@ -76,11 +75,11 @@ html[data-welcome] {
   display: block;
   width: max-content;
 }
-.welcome + main #home .intro h1 {
+.welcome + .app #home .intro h1 {
   animation-duration: 0s;
   animation-delay: 0s;
 }
-.welcome + main .status i::after {
+.welcome + .app .status i::after {
   animation-play-state: paused;
 }
 .opening-name {
@@ -93,7 +92,6 @@ html[data-welcome] {
   position: absolute;
   transform-origin: 0 0;
   color: #ebfffb;
-  will-change: transform;
   animation: land-name 0.37s 0.85s cubic-bezier(0.54, 0, 0.17, 1) both;
 }
 .opening-name > span + span {
@@ -109,7 +107,6 @@ html[data-welcome] {
 .opening-name > span > b > i {
   display: block;
   font-style: normal;
-  will-change: transform, opacity;
   animation: write-name 0.6s ease-out both;
 }
 .opening-name > span + span > b > i {
@@ -136,19 +133,18 @@ html[data-welcome] {
 }
 .meter {
   position: absolute;
-  bottom: 25vh;
+  bottom: 25svh;
   left: 50%;
   transform: translate3d(-50%, 0, 0);
   display: flex;
   align-items: center;
   gap: 5px;
-  font:
-    500 13px ui-monospace,
-    monospace;
+  font-weight: 500;
+  font-size: 13px;
+  font-family: ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
   color: #baffeb;
   contain: layout style;
-  will-change: transform, opacity;
   animation: fade-meter 0.22s 0.94s both;
 }
 .meter span {
@@ -174,7 +170,6 @@ html[data-welcome] {
   transform-origin: left;
   background: #8effdf;
   box-shadow: 0 0 10px #61efbd;
-  will-change: transform;
   animation: charge 0.95s linear both;
 }
 @keyframes charge {
@@ -188,13 +183,13 @@ html[data-welcome] {
     transform: translate3d(-50%, -10px, 0);
   }
 }
-.welcome + main .intro > * {
+.welcome + .app .intro > * {
   animation-duration: 0.49s;
   animation-delay: 0.83s;
 }
-.welcome + main .intro p {
+.welcome + .app .intro p {
   animation-delay: 0.95s;
 }
-.welcome + main .intro .actions {
+.welcome + .app .intro .actions {
   animation-delay: 1.01s;
 }

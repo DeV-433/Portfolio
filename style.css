@@ -1,12 +1,14 @@
 @font-face {
   font-family: Manrope;
-  src: url("@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2");
+  src: url("@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2")
+    format("woff2");
   font-weight: 200 800;
   font-display: swap;
 }
 @font-face {
   font-family: Tight;
-  src: url("@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2");
+  src: url("@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2")
+    format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }
@@ -22,8 +24,31 @@ body {
   font:
     550 16px/1.55 Manrope,
     sans-serif;
+  background: #f9fcfc;
 }
-main {
+html.dark {
+  color-scheme: dark;
+}
+html.dark body {
+  background: #06090c;
+}
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 700;
+  transform: translateY(-200%);
+}
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+.app {
   --paper: #f9fcfc;
   --surface: #edf5f5;
   --ink: #0c2533;
@@ -34,9 +59,10 @@ main {
   --pad: max(7.5vw, (100vw - 1320px)/2);
   background: var(--paper);
   color: var(--ink);
+  min-height: 100vh;
   min-height: 100svh;
 }
-.dark {
+.app.dark {
   --paper: #06090c;
   --surface: #0c1319;
   --ink: #eef9fc;
@@ -181,8 +207,10 @@ nav a {
   inset: -4px;
   border-radius: 50%;
   background: #21be772e;
-  will-change: transform, opacity;
   animation: pulse 2s ease-in-out infinite;
+}
+html[data-menu-open] .status i::after {
+  animation-play-state: paused;
 }
 @keyframes pulse {
   50% {
@@ -624,7 +652,7 @@ footer .email {
   width: 18px;
 }
 @media (max-width: 1020px) {
-  main {
+  .app {
     --pad: 6vw;
   }
   .columns {
@@ -891,6 +919,7 @@ footer {
   background: var(--paper);
 }
 #home {
+  height: 100vh;
   height: 100svh;
   min-height: 660px;
 }
@@ -916,20 +945,21 @@ footer {
   justify-content: space-around;
   padding: 0 2px;
 }
-.theme:before {
-  content: "";
+.theme-knob {
   position: absolute;
   left: 3px;
   width: 30px;
   height: 30px;
   border-radius: 50%;
   background: var(--ink);
+  box-shadow: 1px 2px 4px #00122242;
+  pointer-events: none;
   transition:
     transform 0.5s cubic-bezier(0.3, 1.4, 0.5, 1),
     background 0.45s;
   z-index: -1;
 }
-.dark .theme:before {
+.dark .theme-knob {
   transform: translateX(36px);
 }
 .theme svg {
@@ -938,18 +968,18 @@ footer {
     transform 0.55s cubic-bezier(0.25, 1, 0.36, 1),
     color 0.4s;
 }
-.theme svg:first-child,
-.dark .theme svg:last-child {
+.theme svg:first-of-type,
+.dark .theme svg:last-of-type {
   color: var(--paper);
 }
-.dark .theme svg:first-child {
+.dark .theme svg:first-of-type {
   color: var(--muted);
   transform: rotate(135deg) scale(0.87);
 }
-.theme svg:last-child {
+.theme svg:last-of-type {
   transform: rotate(-50deg) scale(0.85);
 }
-.dark .theme svg:last-child {
+.dark .theme svg:last-of-type {
   transform: none;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -984,12 +1014,25 @@ footer {
     height: 34px;
     width: 64px;
   }
-  .tools .theme:before {
+  .tools .theme-knob {
     height: 26px;
     width: 26px;
   }
-  .dark .tools .theme:before {
+  .dark .tools .theme-knob {
     transform: translateX(30px);
+  }
+  .facts a,
+  .foot a,
+  .notebook > button,
+  .calendar .line a,
+  .bio-track a,
+  .status,
+  .profile .email a {
+    min-height: 36px;
+  }
+  .foot .socials a {
+    min-width: 40px;
+    min-height: 40px;
   }
   .logo svg {
     width: 42px;
@@ -1058,6 +1101,7 @@ footer {
 @media (max-aspect-ratio: 1/1), (max-width: 720px) {
   #home {
     height: auto;
+    min-height: 100vh;
     min-height: 100svh;
     display: flex;
     flex-direction: column;

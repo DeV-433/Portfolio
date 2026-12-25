@@ -43,9 +43,9 @@
   padding: 4px;
   gap: 2px;
   background: var(--surface);
+  border: 1px solid transparent;
   border-radius: 32px;
   box-shadow: var(--pressed);
-  overflow: hidden;
 }
 .slide-links a {
   height: 100%;
@@ -54,6 +54,10 @@
   border-radius: 28px;
   transform: none;
   transition: color 0.24s;
+}
+.slide-links a:focus-visible {
+  outline-offset: -3px;
+  outline-width: 2px;
 }
 .slide-links span {
   position: absolute;
@@ -109,7 +113,6 @@
       monospace;
     letter-spacing: 0.08em;
     color: var(--accent);
-    opacity: 0.78;
     min-width: 24px;
     transform: translateY(0.18em);
   }
@@ -172,7 +175,8 @@
     transition-duration: 0.08s;
   }
   .slide-links a + a {
-    border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+    border-top: 1px solid var(--line);
+    border-top-color: color-mix(in srgb, var(--line) 55%, transparent);
   }
   .slide-links span {
     display: none;
@@ -190,7 +194,8 @@
   .slide-links a {
     font-size: clamp(24px, 6.8svh, 36px);
     padding: 12px 0;
-    border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+    border-bottom: 1px solid var(--line);
+    border-bottom-color: color-mix(in srgb, var(--line) 55%, transparent);
   }
   .slide-links a + a {
     border-top: 0;
@@ -304,7 +309,6 @@ footer .email {
   border-radius: 26px;
   background: var(--paper);
   border: 1px solid transparent;
-  will-change: transform;
   animation:
     enter 0.62s 0.16s backwards,
     float-profile 5.8s 0.8s ease-in-out infinite;
@@ -317,6 +321,22 @@ footer .email {
   isolation: isolate;
   background: linear-gradient(135deg, #214863, #328788 52%, #73d2ae);
   color: white;
+}
+.horizon::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 46%;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, #00000066, transparent);
+}
+.dark .horizon::before {
+  opacity: 0;
+}
+.horizon .line {
+  position: relative;
+  z-index: 1;
 }
 .horizon:after {
   content: "";
@@ -375,7 +395,10 @@ footer .email {
   overflow: hidden;
   touch-action: pan-y pinch-zoom;
   cursor: grab;
+}
+.bio-window[data-dragging] {
   user-select: none;
+  cursor: grabbing;
 }
 .bio-window:active {
   cursor: grabbing;
@@ -477,7 +500,7 @@ footer .email {
 }
 
 /* Keep the outer and inset shadows in the same order so they interpolate. */
-main {
+.app {
   --hi: #ffffff8a;
   --lo: #24465722;
   --rim: #ffffffa8;
@@ -490,7 +513,7 @@ main {
     inset 3px 3px 7px var(--lo);
   --panel-shadow: -4px -4px 12px var(--hi), 7px 9px 22px var(--lo);
 }
-main.dark {
+.app.dark {
   --hi: #33445150;
   --lo: #000b;
   --rim: #ffffff15;
@@ -502,7 +525,8 @@ header .mode {
 }
 @media (max-width: 720px) {
   header .mode {
-    width: 124px;
+    width: 122px;
+    min-width: 122px;
   }
   .profile .identity {
     gap: 12px;
@@ -510,7 +534,7 @@ header .mode {
 }
 
 /* One rest position shared by pointer, touch and keyboard presses. */
-main
+.app
   :is(
     .tools .mode,
     .tools .menu,
@@ -527,25 +551,22 @@ main
   border-color: transparent;
   box-shadow: var(--raised);
 }
-main :is(.tools .theme, .keys button[aria-pressed="true"]) {
+.app :is(.tools .theme, .keys button[aria-pressed="true"]) {
   background: var(--surface);
   border-color: transparent;
   box-shadow: var(--pressed);
 }
-.tools .theme:before {
-  box-shadow: 1px 2px 4px #00122242;
-}
-main .keys button[aria-pressed="true"] {
+.app .keys button[aria-pressed="true"] {
   color: var(--accent);
   outline: 1px solid var(--accent);
 }
-main .keys button:focus-visible {
+.app .keys button:focus-visible {
   outline: 2px solid currentColor;
 }
-main :is(.base, .identity) .socials {
+.app :is(.base, .identity) .socials {
   gap: 14px;
 }
-main :is(.base, .identity) .socials a,
+.app :is(.base, .identity) .socials a,
 .profile .email button {
   height: 38px;
   width: 38px;
@@ -565,14 +586,14 @@ main :is(.base, .identity) .socials a,
   font-size: 13px;
   height: 32px;
 }
-main :is(.btn:not(.ghost), .profile .btn) {
+.app :is(.btn:not(.ghost), .profile .btn) {
   box-shadow:
     0 5px 12px var(--lo),
     0 2px 3px var(--lo),
     inset 0 1px 2px #ffffff30,
     inset 0 -2px 3px #0002;
 }
-main
+.app
   :is(
     .keys button,
     .readout button,
@@ -586,7 +607,7 @@ main
   ):hover {
   color: var(--accent);
 }
-main
+.app
   :is(
     .tools > *,
     .btn,
@@ -610,7 +631,7 @@ main
     background-color 0.45s,
     border-color 0.32s;
 }
-main
+.app
   :is(
     .tools > *,
     .btn,
@@ -630,7 +651,7 @@ main
   transition-duration: 0.09s;
   transition-timing-function: ease-out;
 }
-main
+.app
   :is(
     .tools .theme,
     .tools .menu,
@@ -641,7 +662,7 @@ main
   ):active {
   scale: 0.91;
 }
-main .btn:not(.ghost):active {
+.app .btn:not(.ghost):active {
   box-shadow:
     inset 0 3px 7px #0004,
     inset 0 -1px 2px #fff3;
@@ -652,10 +673,17 @@ main .btn:not(.ghost):active {
   border-color: transparent;
 }
 .personal {
-  border-color: color-mix(in srgb, var(--ink) 6%, #ffffff8a);
+  border-color: #0c253314;
+  border-color: color-mix(in srgb, var(--ink) 8%, transparent);
   box-shadow:
     -3px -3px 10px var(--hi),
     9px 18px 42px #072d422e;
+}
+.dark .personal {
+  border-color: #ffffff1f;
+  box-shadow:
+    -3px -3px 10px var(--hi),
+    9px 18px 42px #000a;
 }
 .bio-tabs {
   margin-top: 18px;
@@ -674,7 +702,7 @@ main .btn:not(.ghost):active {
   background: var(--paper);
   box-shadow: var(--raised);
 }
-main .trail svg {
+.app .trail svg {
   box-shadow: var(--raised);
   border-color: transparent;
   transition:
@@ -685,7 +713,7 @@ main .trail svg {
 .trail button:active svg {
   scale: 0.9;
 }
-main .trail [aria-pressed="true"] svg,
+.app .trail [aria-pressed="true"] svg,
 .trail button:active svg {
   box-shadow: var(--pressed);
 }
@@ -693,8 +721,12 @@ main .trail [aria-pressed="true"] svg,
 .steps {
   --hi: #ffffff12;
   --lo: #0006;
-  --raised: -2px -2px 5px var(--hi), 3px 4px 9px var(--lo);
-  --pressed: inset -2px -2px 5px var(--hi), inset 3px 3px 6px var(--lo);
+  --raised:
+    -2px -2px 5px var(--hi), 3px 4px 9px var(--lo), inset 0 0 0 transparent,
+    inset 0 0 0 transparent;
+  --pressed:
+    0 0 0 transparent, 0 0 0 transparent, inset -2px -2px 5px var(--hi),
+    inset 3px 3px 6px var(--lo);
 }
 .tabs button,
 .steps button {
@@ -705,6 +737,8 @@ main .trail [aria-pressed="true"] svg,
 .tabs [aria-pressed="true"],
 .steps [aria-pressed="true"] {
   box-shadow:
+    0 0 0 transparent,
+    0 0 0 transparent,
     inset 2px 3px 6px #00594342,
     inset -2px -2px 5px #fff5;
 }
@@ -754,7 +788,7 @@ main .trail [aria-pressed="true"] svg,
 .personal[data-offscreen] {
   animation-play-state: running, paused;
 }
-.welcome + main .personal {
+.welcome + .app .personal {
   animation-delay: 0.91s, 1.53s;
   animation-duration: 0.59s, 5.8s;
 }
@@ -863,64 +897,66 @@ html[data-theme-swap] *::after {
 .theme {
   view-transition-name: theme-track;
 }
-.theme:before {
+.theme-knob {
   view-transition-name: theme-knob;
 }
-.theme svg:first-child {
+.theme svg:first-of-type {
   view-transition-name: theme-sun;
 }
-.theme svg:last-child {
+.theme svg:last-of-type {
   view-transition-name: theme-moon;
 }
 ::view-transition {
   pointer-events: none;
 }
-::view-transition-group(theme-track) {
-  z-index: 3;
-}
-::view-transition-group(theme-knob) {
-  z-index: 4;
-  animation-duration: 500ms;
-  animation-timing-function: cubic-bezier(0.3, 1.4, 0.5, 1);
-}
-::view-transition-group(theme-sun),
-::view-transition-group(theme-moon) {
-  z-index: 5;
-  animation-duration: 500ms;
-  animation-timing-function: cubic-bezier(0.25, 1, 0.36, 1);
-}
-::view-transition-old(theme-track),
-::view-transition-new(theme-track),
-::view-transition-old(theme-knob),
-::view-transition-new(theme-knob),
-::view-transition-old(theme-sun),
-::view-transition-new(theme-sun),
-::view-transition-old(theme-moon),
-::view-transition-new(theme-moon) {
-  animation-duration: 450ms;
-  animation-timing-function: cubic-bezier(0.25, 1, 0.36, 1);
-  mix-blend-mode: normal;
-}
-::view-transition-group(root) {
-  z-index: 1;
-}
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-  overflow: clip;
-}
-html[data-theme-dir="down"]::view-transition-old(root),
-html[data-theme-dir="up"]::view-transition-new(root) {
-  z-index: 1;
-}
-html[data-theme-dir="down"]::view-transition-new(root) {
-  z-index: 2;
-  animation: theme-curtain-in 620ms cubic-bezier(0.65, 0, 0.35, 1) both;
-}
-html[data-theme-dir="up"]::view-transition-old(root) {
-  z-index: 2;
-  animation: theme-curtain-out 620ms cubic-bezier(0.65, 0, 0.35, 1) both;
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(theme-track) {
+    z-index: 3;
+  }
+  ::view-transition-group(theme-knob) {
+    z-index: 4;
+    animation-duration: 500ms;
+    animation-timing-function: cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  ::view-transition-group(theme-sun),
+  ::view-transition-group(theme-moon) {
+    z-index: 5;
+    animation-duration: 500ms;
+    animation-timing-function: cubic-bezier(0.25, 1, 0.36, 1);
+  }
+  ::view-transition-old(theme-track),
+  ::view-transition-new(theme-track),
+  ::view-transition-old(theme-knob),
+  ::view-transition-new(theme-knob),
+  ::view-transition-old(theme-sun),
+  ::view-transition-new(theme-sun),
+  ::view-transition-old(theme-moon),
+  ::view-transition-new(theme-moon) {
+    animation-duration: 450ms;
+    animation-timing-function: cubic-bezier(0.25, 1, 0.36, 1);
+    mix-blend-mode: normal;
+  }
+  ::view-transition-group(root) {
+    z-index: 1;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+    overflow: clip;
+  }
+  html[data-theme-dir="down"]::view-transition-old(root),
+  html[data-theme-dir="up"]::view-transition-new(root) {
+    z-index: 1;
+  }
+  html[data-theme-dir="down"]::view-transition-new(root) {
+    z-index: 2;
+    animation: theme-curtain-in 620ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+  html[data-theme-dir="up"]::view-transition-old(root) {
+    z-index: 2;
+    animation: theme-curtain-out 620ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
 }
 @keyframes theme-curtain-in {
   from {
@@ -939,62 +975,108 @@ html[data-theme-dir="up"]::view-transition-old(root) {
   }
 }
 
-/* Floating header pills: keep crisp tactile bevels and drop the white outer glow
-   so they read as physical frosted controls over dark scrolled content too. */
-main header .tools :is(.mode, .menu) {
-  box-shadow: var(--raised);
-}
-main header.solid:not(.open) .tools :is(.mode, .menu) {
-  background: color-mix(in srgb, var(--surface) 80%, transparent);
-  border-color: color-mix(in srgb, var(--ink) 10%, #ffffffb0);
+/* Floating header pills: keep crisp tactile bevels and subtle borders with 4 matched shadow layers. */
+.app header.solid:not(.open) .logo {
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: rgba(237, 245, 245, 0.86);
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  border: 1px solid #0c25331f;
+  border-color: color-mix(in srgb, var(--ink) 12%, transparent);
   box-shadow:
-    0 6px 18px -4px #0c253328,
-    0 1px 3px #0c253316,
-    inset 0 1px 0 #ffffffd8,
-    inset 0 -1px 0 #0c25330e;
+    0 6px 16px -4px #0c253322,
+    0 1px 3px #0c253312,
+    inset 0 1px 0 #ffffff88,
+    inset 0 -1px 0 #0c25330a;
 }
-main header.solid:not(.open) :is(.slide-links, .tools .theme) {
-  background: color-mix(in srgb, var(--surface) 78%, transparent);
-  border: 1px solid color-mix(in srgb, var(--ink) 10%, #ffffffa8);
-  box-shadow:
-    0 6px 18px -4px #0c253324,
-    0 1px 3px #0c253314,
-    inset 0 2px 5px #0c253320,
-    inset 0 -1px 0 #ffffffb0;
-}
-main header.solid:not(.open) .slide-links span {
-  background: color-mix(in srgb, var(--paper) 96%, transparent);
-  box-shadow:
-    0 2px 6px #0c253322,
-    0 1px 2px #0c253312,
-    inset 0 1px 0 #fff;
-}
-main.dark header.solid:not(.open) .tools :is(.mode, .menu) {
+.app.dark header.solid:not(.open) .logo {
+  background: rgba(12, 19, 25, 0.82);
   background: color-mix(in srgb, var(--surface) 82%, transparent);
   border-color: #ffffff1f;
   box-shadow:
     0 8px 20px -4px #000a,
     0 2px 4px #0007,
-    inset 0 1px 0 #ffffff1a;
+    inset 0 1px 0 #ffffff18,
+    inset 0 -1px 0 transparent;
 }
-main.dark header.solid:not(.open) :is(.slide-links, .tools .theme) {
+.app header.solid:not(.open) .tools :is(.mode, .menu) {
+  background: rgba(237, 245, 245, 0.86);
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  border-color: #0c253320;
+  border-color: color-mix(in srgb, var(--ink) 14%, transparent);
+  box-shadow:
+    0 6px 18px -4px #0c253324,
+    0 1px 3px #0c253312,
+    inset 0 1px 0 #ffffff88,
+    inset 0 -1px 0 #0c25330c;
+}
+.app header.solid:not(.open) .tools :is(.mode, .menu):active {
+  box-shadow:
+    0 0 0 transparent,
+    0 0 0 transparent,
+    inset -2px -2px 5px var(--hi),
+    inset 3px 3px 7px var(--lo);
+}
+.app header.solid:not(.open) :is(.slide-links, .tools .theme) {
+  background: rgba(237, 245, 245, 0.86);
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  border-color: #0c253320;
+  border-color: color-mix(in srgb, var(--ink) 14%, transparent);
+  box-shadow:
+    0 6px 18px -4px #0c253320,
+    0 1px 3px #0c253312,
+    inset 0 2px 5px #0c25331c,
+    inset 0 -1px 0 #ffffff80;
+}
+.app header.solid:not(.open) .slide-links span {
+  background: rgba(249, 252, 252, 0.96);
+  background: color-mix(in srgb, var(--paper) 96%, transparent);
+  box-shadow:
+    0 2px 6px #0c253320,
+    0 1px 2px #0c253310,
+    inset 0 1px 0 #ffffffd0,
+    inset 0 0 0 transparent;
+}
+.app.dark header.solid:not(.open) .tools :is(.mode, .menu) {
+  background: rgba(12, 19, 25, 0.82);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  border-color: #ffffff1f;
+  box-shadow:
+    0 8px 20px -4px #000a,
+    0 2px 4px #0007,
+    inset 0 1px 0 #ffffff1a,
+    inset 0 0 0 transparent;
+}
+.app.dark header.solid:not(.open) .tools :is(.mode, .menu):active {
+  box-shadow:
+    0 0 0 transparent,
+    0 0 0 transparent,
+    inset -2px -2px 5px var(--hi),
+    inset 3px 3px 7px var(--lo);
+}
+.app.dark header.solid:not(.open) :is(.slide-links, .tools .theme) {
+  background: rgba(12, 19, 25, 0.8);
   background: color-mix(in srgb, var(--surface) 80%, transparent);
   border-color: #ffffff1a;
   box-shadow:
     0 8px 20px -4px #000a,
+    0 0 0 transparent,
     inset 0 2px 6px #0009,
     inset 0 -1px 0 #ffffff12;
 }
-main.dark header.solid:not(.open) .slide-links span {
+.app.dark header.solid:not(.open) .slide-links span {
+  background: rgba(6, 9, 12, 0.96);
   background: color-mix(in srgb, var(--paper) 96%, transparent);
   box-shadow:
     0 2px 8px #0008,
-    inset 0 1px 0 #ffffff18;
+    0 0 0 transparent,
+    inset 0 1px 0 #ffffff18,
+    inset 0 0 0 transparent;
 }
 @media (max-width: 1020px) {
-  main header.solid:not(.open) .slide-links {
+  .app header.solid:not(.open) .slide-links {
     background: none;
-    border: 0;
+    border-color: transparent;
     box-shadow: none;
   }
 }
@@ -1033,13 +1115,14 @@ main.dark header.solid:not(.open) .slide-links span {
     inset: 0;
     z-index: 9;
     pointer-events: none;
+    background: rgba(249, 252, 252, 0.9);
     background:
       radial-gradient(
         ellipse 85% 50% at 85% 12%,
-        color-mix(in srgb, var(--accent) 14%, transparent),
+        color-mix(in srgb, var(--accent) 12%, transparent),
         transparent 68%
       ),
-      color-mix(in srgb, var(--paper) 64%, transparent);
+      color-mix(in srgb, var(--paper) 90%, transparent);
     -webkit-backdrop-filter: blur(20px) saturate(1.35);
     backdrop-filter: blur(20px) saturate(1.35);
     opacity: 0;
@@ -1115,13 +1198,14 @@ main.dark header.solid:not(.open) .slide-links span {
   width: 22px;
   z-index: 30;
   opacity: 0;
-  pointer-events: auto;
+  pointer-events: none;
   touch-action: none;
   transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
   border-radius: 99px;
 }
 .custom-scrollbar[data-visible] {
   opacity: 1;
+  pointer-events: auto;
 }
 .custom-scrollbar::before {
   content: "";
@@ -1129,6 +1213,7 @@ main.dark header.solid:not(.open) .slide-links span {
   inset: 0 2px 0 auto;
   width: 14px;
   border-radius: 99px;
+  background: rgba(237, 245, 245, 0.78);
   background: color-mix(in srgb, var(--surface) 78%, transparent);
   box-shadow: var(--pressed);
   opacity: 0;
@@ -1144,9 +1229,9 @@ main.dark header.solid:not(.open) .slide-links span {
   right: 4px;
   width: 6px;
   border-radius: 99px;
+  background: #72a9a7;
   background: color-mix(in srgb, var(--accent) 42%, var(--line));
   box-shadow: 0 1px 4px #0002;
-  will-change: transform, width;
   transition:
     width 200ms cubic-bezier(0.22, 1, 0.36, 1),
     right 200ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -1156,6 +1241,7 @@ main.dark header.solid:not(.open) .slide-links span {
 .custom-scrollbar:hover .custom-scrollbar-thumb {
   width: 10px;
   right: 4px;
+  background: var(--accent);
   background: color-mix(in srgb, var(--accent) 82%, transparent);
 }
 .custom-scrollbar[data-dragging] .custom-scrollbar-thumb {
@@ -1251,9 +1337,9 @@ html[data-scrollbar-drag] .cursor-ring {
   }
 }
 
-/* Hide the system pointer on the main view while the spring follower is visible. */
-html[data-custom-cursor],
-html[data-custom-cursor] * {
+/* Hide the system pointer on the main view while the spring follower is visible (restore on scrollbar drag). */
+html[data-custom-cursor]:not([data-scrollbar-drag]),
+html[data-custom-cursor]:not([data-scrollbar-drag]) * {
   cursor: none !important;
 }
 .cursor-ring {
@@ -1263,7 +1349,6 @@ html[data-custom-cursor] * {
   pointer-events: none;
   opacity: 0;
   contain: layout style;
-  will-change: transform, opacity;
   transition: opacity 160ms;
 }
 .cursor-ring[data-visible] {
@@ -1294,7 +1379,7 @@ html[data-custom-cursor] * {
   background: #34d5bc48;
   transition-duration: 80ms;
 }
-:where(main:has(> #home) a, main:has(> #home) button) {
+:where(.app:has(main > #home) a, .app:has(main > #home) button) {
   border-radius: 16px;
 }
 #activity .heatmap i {

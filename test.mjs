@@ -105,7 +105,7 @@ try {
   await p.click(".clock");
   assert.match(await p.innerText(".clock"), /^\d\d:\d\d IST$/);
   await p.click(".theme");
-  assert.equal(await p.locator("main").getAttribute("class"), "dark");
+  assert.equal(await p.locator(".app").getAttribute("class"), "app dark");
   await p.setViewportSize({ width: 390, height: 844 });
   await p.click(".menu");
   await p.click('nav a[href="#skills"]');
@@ -270,6 +270,7 @@ try {
   await p.waitForSelector(".welcome");
   await p.keyboard.press("Escape");
   await p.waitForSelector(".welcome", { state: "detached" });
+  assert.equal(await p.locator(".app").evaluate((el) => el.inert), false);
   assert.equal(await p.locator("main").evaluate((el) => el.inert), false);
   await p.goto(server.resolvedUrls.local[0] + "?view=recruiter#r-skills");
   await p.waitForSelector(".profile");

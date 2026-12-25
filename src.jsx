@@ -1,5 +1,5 @@
 import Welcome, { firstLanding, Mark, Name } from "./Welcome";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import {
@@ -40,6 +40,8 @@ import {
   SlideLinks,
   IconSwap,
   CopyMark,
+  pointerQuery,
+  useMediaQuery,
 } from "./Interactions";
 import "./style.css";
 import "./interactions.css";
@@ -65,7 +67,7 @@ function Socials() {
           target="_blank"
           rel="noreferrer"
         >
-          <svg viewBox="0 0 24 24">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
             <path fillRule="evenodd" fill="currentColor" d={path} />
           </svg>
         </a>
@@ -94,24 +96,30 @@ function Theme({ night, toggle }) {
       title={night ? "Light mode" : "Dark mode"}
       onClick={toggle}
     >
+      <span className="theme-knob" aria-hidden="true" />
       <Sun size={17} />
       <Moon size={17} />
     </button>
   );
 }
-function Header({ night, toggle, recruiter }) {
-  const [open, set] = useState(false);
+function Header({ night, toggle, recruiter, menuOpen, setMenuOpen }) {
   const [stuck, stick] = useState(false);
-  const nav = useRef(null),
+  const headerRef = useRef(null),
+    nav = useRef(null),
     menu = useRef(null);
   const [active, setActive] = useState("");
+  const open = !recruiter && menuOpen;
   useEffect(() => {
     const targets = recruiter
       ? []
-      : sections.map((label) => document.getElementById(label.toLowerCase()));
+      : sections
+          .map((label) => document.getElementById(label.toLowerCase()))
+          .filter(Boolean);
     let stops = [],
       limit = 1,
+      vh = innerHeight,
       frame = 0,
+      measureFrame = 0,
       lastActive = "",
       solid = false;
     stick(false);
@@ -128,7 +136,7 @@ function Header({ night, toggle, recruiter }) {
         targets[
           progress >= 0.999
             ? targets.length - 1
-            : stops.findLastIndex((top) => top <= y + innerHeight * 0.34)
+            : stops.findLastIndex((top) => top <= y + vh * 0.34)
         ]?.id || "";
       if (current !== lastActive) {
         lastActive = current;
@@ -139,32 +147,67 @@ function Header({ night, toggle, recruiter }) {
       if (!frame) frame = requestAnimationFrame(update);
     }
     function measure() {
-      // Read positions only after layout changes, never on each scroll event.
-      limit = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+      measureFrame = 0;
+      vh = innerHeight;
+      limit = Math.max(1, document.documentElement.scrollHeight - vh);
       stops = targets.map((item) => item.offsetTop);
       schedule();
     }
-    const sizes = new ResizeObserver(measure);
+    function scheduleMeasure() {
+      if (!measureFrame) measureFrame = requestAnimationFrame(measure);
+    }
+    const sizes = new ResizeObserver(scheduleMeasure);
     sizes.observe(document.body);
-    targets.forEach((section) => sizes.observe(section));
     measure();
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", measure);
+    window.addEventListener("resize", scheduleMeasure, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(measureFrame);
       sizes.disconnect();
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", measure);
+      window.removeEventListener("resize", scheduleMeasure);
     };
   }, [recruiter]);
   useEffect(() => {
+    if (recruiter) setMenuOpen(false);
+  }, [recruiter, setMenuOpen]);
+  useEffect(() => {
+    const mobile = matchMedia("(max-width: 1020px)");
+    const onResize = () => {
+      if (!mobile.matches) setMenuOpen(false);
+    };
+    mobile.addEventListener("change", onResize);
+    return () => mobile.removeEventListener("change", onResize);
+  }, [setMenuOpen]);
+  const mobileNav = useMediaQuery("(max-width: 1020px)");
+  useEffect(() => {
     document.documentElement.toggleAttribute("data-menu-open", open);
-    if (!open) return () => document.documentElement.removeAttribute("data-menu-open");
+    if (!open)
+      return () => document.documentElement.removeAttribute("data-menu-open");
     nav.current?.querySelector("a")?.focus();
     const onKey = (e) => {
       if (e.key === "Escape") {
-        set(false);
+        setMenuOpen(false);
         menu.current?.focus();
+        return;
+      }
+      if (e.key === "Tab" && headerRef.current) {
+        const focusables = [
+          ...headerRef.current.querySelectorAll(
+            'a[href], button:not([disabled]):not([style*="visibility: hidden"])',
+          ),
+        ].filter((el) => el.getClientRects().length > 0);
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener("keydown", onKey);
@@ -172,7 +215,7 @@ function Header({ night, toggle, recruiter }) {
       window.removeEventListener("keydown", onKey);
       document.documentElement.removeAttribute("data-menu-open");
     };
-  }, [open]);
+  }, [open, setMenuOpen]);
   return (
     <>
       <div
@@ -187,58 +230,64 @@ function Header({ night, toggle, recruiter }) {
       <div
         className={"menu-backdrop" + (open ? " open" : "")}
         aria-hidden="true"
+        onClick={() => setMenuOpen(false)}
       />
       <header
+        ref={headerRef}
         className={(stuck ? "solid" : "") + (open ? " open" : "")}
-        onBlur={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget)) set(false);
-        }}
       >
         <a
           className="logo"
-        href="#home"
-        aria-label="Home"
-        onClick={() => set(false)}
-      >
-        <Mark />
-      </a>
-      {!recruiter && (
-        <nav className={open ? "open" : ""} ref={nav}>
-          <SlideLinks
-            active={active}
-            labels={sections}
-            close={() => set(false)}
-          />
-        </nav>
-      )}
-      <div className="tools">
-        <a
-          href={recruiter ? "#home" : "#recruiter"}
-          className="mode"
-          onClick={() => set(false)}
+          href="#home"
+          aria-label="Home"
+          onClick={() => setMenuOpen(false)}
         >
-          {recruiter ? (
-            <>
-              <ArrowLeft size={16} /> Back to portfolio
-            </>
-          ) : (
-            <>
-              <BriefcaseBusiness size={16} /> Recruiter view
-            </>
-          )}
+          <Mark />
         </a>
-        <Theme night={night} toggle={toggle} />
-        <button
-          className="menu"
-          style={recruiter ? { visibility: "hidden" } : undefined}
-          ref={menu}
-          aria-label="Menu"
-          aria-expanded={open}
-          onClick={() => set(!open)}
-        >
-          <IconSwap active={open} first={<Menu />} second={<X />} />
-        </button>
-      </div>
+        {!recruiter && (
+          <nav
+            id="primary-nav"
+            aria-label="Primary"
+            className={open ? "open" : ""}
+            ref={nav}
+            inert={mobileNav && !open}
+          >
+            <SlideLinks
+              active={active}
+              labels={sections}
+              close={() => setMenuOpen(false)}
+            />
+          </nav>
+        )}
+        <div className="tools">
+          <a
+            href={recruiter ? "#home" : "#recruiter"}
+            className="mode"
+            onClick={() => setMenuOpen(false)}
+          >
+            {recruiter ? (
+              <>
+                <ArrowLeft size={16} /> Back to portfolio
+              </>
+            ) : (
+              <>
+                <BriefcaseBusiness size={16} /> Recruiter view
+              </>
+            )}
+          </a>
+          <Theme night={night} toggle={toggle} />
+          <button
+            className="menu"
+            style={recruiter ? { visibility: "hidden" } : undefined}
+            ref={menu}
+            aria-label={open ? "Close menu" : "Menu"}
+            aria-controls="primary-nav"
+            aria-expanded={open}
+            onClick={() => setMenuOpen(!open)}
+          >
+            <IconSwap active={open} first={<Menu />} second={<X />} />
+          </button>
+        </div>
       </header>
     </>
   );
@@ -328,7 +377,7 @@ function About() {
         <article className="notebook">
           <div className="terminal">
             <Terminal />
-            devanshu / field-notes<span>● ● ●</span>
+            devanshu / field-notes<span aria-hidden="true">● ● ●</span>
           </div>
           <div className="tabs">
             {notes.map(([name], j) => (
@@ -390,6 +439,13 @@ const descriptions = [
 const inventory = groups.flatMap(([name, Icon, items], group) =>
   items.split("|").map((item) => ({ name, Icon, item, group })),
 );
+const groupedInventory = groups.map(([name, Icon], group) => ({
+  name,
+  Icon,
+  items: inventory
+    .map((skill, index) => ({ ...skill, index }))
+    .filter((skill) => skill.group === group),
+}));
 function Skills() {
   const [selected, pick] = useState(0);
   const [preview, show] = useState(null);
@@ -402,8 +458,8 @@ function Skills() {
         <div>
           <h2>Tech stack</h2>
           <p>Select a technology to see how I use it.</p>
-          <div className="readout" aria-live="polite">
-            <div key={current}>
+          <div className="readout">
+            <div key={current} aria-live="polite" aria-atomic="true">
               <small>
                 <Icon size={18} />
                 {name}
@@ -428,31 +484,28 @@ function Skills() {
           </div>
         </div>
         <div className="keys">
-          {groups.map(([name, Icon], group) => (
+          {groupedInventory.map(({ name, Icon, items }) => (
             <div key={name}>
               <strong>
                 <Icon size={16} />
                 {name}
               </strong>
               <div>
-                {inventory.map(
-                  (skill, i) =>
-                    skill.group === group && (
-                      <button
-                        key={i}
-                        aria-pressed={selected === i}
-                        onPointerEnter={(e) => {
-                          if (e.pointerType === "mouse") show(i);
-                        }}
-                        onPointerLeave={() => show(null)}
-                        onFocus={() => show(i)}
-                        onBlur={() => show(null)}
-                        onClick={() => pick(i)}
-                      >
-                        {skill.item}
-                      </button>
-                    ),
-                )}
+                {items.map((skill) => (
+                  <button
+                    key={skill.index}
+                    aria-pressed={selected === skill.index}
+                    onPointerEnter={(e) => {
+                      if (e.pointerType === "mouse") show(skill.index);
+                    }}
+                    onPointerLeave={() => show(null)}
+                    onFocus={() => show(skill.index)}
+                    onBlur={() => show(null)}
+                    onClick={() => pick(skill.index)}
+                  >
+                    {skill.item}
+                  </button>
+                ))}
               </div>
             </div>
           ))}
@@ -513,19 +566,52 @@ const formatDate = (date) =>
     month: "short",
     year: "numeric",
   });
+const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 function isValidActivity(data) {
   return (
     data &&
     typeof data.total === "number" &&
+    Number.isFinite(data.total) &&
+    data.total >= 0 &&
     Array.isArray(data.days) &&
     data.days.length >= 365 &&
-    Array.isArray(data.days.at(-1))
+    data.days.every(
+      (d) =>
+        Array.isArray(d) &&
+        typeof d[0] === "string" &&
+        datePattern.test(d[0]) &&
+        Number.isFinite(d[1]) &&
+        d[1] >= 0 &&
+        Number.isInteger(d[2]) &&
+        d[2] >= 0 &&
+        d[2] <= 4,
+    )
   );
 }
 function Calendar({ activity }) {
   const { days, total } = activity;
   const [selectedDate, selectDate] = useState(null);
-  const day = selectedDate ? days.find((d) => d[0] === selectedDate) : null;
+  const { dayMap, months, through } = useMemo(() => {
+    const map = new Map();
+    const labels = [];
+    for (let i = 0; i < days.length; i++) {
+      const entry = days[i];
+      map.set(entry[0], entry);
+      if (entry[0].endsWith("-01") && i < days.length - 16) {
+        labels.push({
+          date: entry[0],
+          col: Math.floor(i / 7) + 1,
+          label: formatDate(entry[0]).split(" ")[1],
+        });
+      }
+    }
+    return {
+      dayMap: map,
+      months: labels,
+      through: formatDate(days.at(-1)[0]),
+    };
+  }, [days]);
+  const day = selectedDate ? dayMap.get(selectedDate) : null;
   const select = (entry) => selectDate(entry ? entry[0] : null);
   const weeks = Math.ceil(days.length / 7);
   const caption = day
@@ -534,7 +620,7 @@ function Calendar({ activity }) {
       (day[1] === 1 ? "" : "s") +
       " · " +
       formatDate(day[0])
-    : "Through " + formatDate(days.at(-1)[0]);
+    : "Through " + through;
   return (
     <div className="calendar">
       <div className="line">
@@ -545,10 +631,21 @@ function Calendar({ activity }) {
       </div>
       <div
         className="graph"
+        role="group"
         style={{ "--weeks": weeks }}
         onMouseLeave={() => select(null)}
         onBlur={() => select(null)}
         onKeyDown={(e) => {
+          if (e.key === "Home") {
+            e.preventDefault();
+            select(days[0]);
+            return;
+          }
+          if (e.key === "End") {
+            e.preventDefault();
+            select(days[days.length - 1]);
+            return;
+          }
           const delta = {
             ArrowRight: 7,
             ArrowLeft: -7,
@@ -557,16 +654,9 @@ function Calendar({ activity }) {
           }[e.key];
           if (delta) {
             e.preventDefault();
+            const current = day ? days.indexOf(day) : days.length - 1;
             select(
-              days[
-                Math.min(
-                  days.length - 1,
-                  Math.max(
-                    0,
-                    (day ? days.indexOf(day) : days.length - 1) + delta,
-                  ),
-                )
-              ],
+              days[Math.min(days.length - 1, Math.max(0, current + delta))],
             );
           }
         }}
@@ -576,23 +666,28 @@ function Calendar({ activity }) {
         }
       >
         <div className="months">
-          {days.map(
-            ([date], i) =>
-              date.endsWith("-01") &&
-              i < days.length - 16 && (
-                <span style={{ gridColumn: Math.floor(i / 7) + 1 }} key={date}>
-                  {formatDate(date).split(" ")[1]}
-                </span>
-              ),
-          )}
+          {months.map((m) => (
+            <span style={{ gridColumn: m.col }} key={m.date}>
+              {m.label}
+            </span>
+          ))}
         </div>
-        <div className="heatmap">
+        <div
+          className="heatmap"
+          onPointerOver={(e) => {
+            const date = e.target?.dataset?.date;
+            if (date) selectDate(date);
+          }}
+          onClick={(e) => {
+            const date = e.target?.dataset?.date;
+            if (date) selectDate(date);
+          }}
+        >
           {days.map((d) => (
             <i
               key={d[0]}
+              data-date={d[0]}
               className={"lv" + d[2] + (day === d ? " chosen" : "")}
-              onMouseEnter={() => select(d)}
-              onClick={() => select(d)}
             />
           ))}
         </div>
@@ -615,6 +710,8 @@ function Activity({ activity }) {
 }
 function Email() {
   const [copied, set] = useState(false);
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
   return (
     <div className="email" data-copied={copied}>
       <a href={"mailto:" + email}>{email}</a>
@@ -624,7 +721,8 @@ function Email() {
           try {
             await navigator.clipboard.writeText(email);
             set(true);
-            setTimeout(() => set(false), 1600);
+            clearTimeout(timer.current);
+            timer.current = setTimeout(() => set(false), 1600);
           } catch {
             location.href = "mailto:" + email;
           }
@@ -636,9 +734,9 @@ function Email() {
     </div>
   );
 }
-function Contact() {
+function Contact({ inert }) {
   return (
-    <footer id="contact">
+    <footer id="contact" inert={inert}>
       <div className="label">06　/　Contact</div>
       <h2>Let’s talk.</h2>
       <Email />
@@ -649,7 +747,13 @@ function Contact() {
         <a href="./my_resume.pdf" target="_blank" rel="noreferrer">
           Résumé ↗
         </a>
-        <a href="https://leetcode.com/u/DevanshuV79">LeetCode ↗</a>
+        <a
+          href="https://leetcode.com/u/DevanshuV79"
+          target="_blank"
+          rel="noreferrer"
+        >
+          LeetCode ↗
+        </a>
         <a href="#home">
           Back to top <ArrowUp size={17} />
         </a>
@@ -685,7 +789,13 @@ function Recruiter({ activity }) {
           View résumé
         </a>
         <Email />
-        <a href="https://leetcode.com/u/DevanshuV79">LeetCode ↗</a>
+        <a
+          href="https://leetcode.com/u/DevanshuV79"
+          target="_blank"
+          rel="noreferrer"
+        >
+          LeetCode ↗
+        </a>
       </div>
       <div className="brief">
         <section>
@@ -714,8 +824,12 @@ function Recruiter({ activity }) {
             architecture, sequence and ER diagrams.
           </p>
           <div className="links">
-            <a href={demo}>Live demo ↗</a>
-            <a href={source}>Source code ↗</a>
+            <a href={demo} target="_blank" rel="noreferrer">
+              Live demo ↗
+            </a>
+            <a href={source} target="_blank" rel="noreferrer">
+              Source code ↗
+            </a>
           </div>
         </section>
         <section>
@@ -734,6 +848,7 @@ function Recruiter({ activity }) {
 }
 // Observe individual rows so tall sections still unfold progressively on phones.
 function observeReveals() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   let previousY = scrollY;
   const observer = new IntersectionObserver((entries) => {
     const movingUp = scrollY < previousY;
@@ -792,64 +907,69 @@ function observeReveals() {
   };
 }
 
-const pointerQuery =
-  "(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)";
-function useCustomCursor() {
-  const [enabled, setEnabled] = useState(
-    () => matchMedia(pointerQuery).matches,
-  );
-  useEffect(() => {
-    const media = matchMedia(pointerQuery);
-    const update = () => setEnabled(media.matches);
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
-  return enabled;
+function readStoredTheme() {
+  try {
+    return localStorage.getItem("valley-theme");
+  } catch {
+    return null;
+  }
 }
-function useFinePointer() {
-  const query = "(min-width: 721px) and (pointer: fine)";
-  const [fine, setFine] = useState(() => matchMedia(query).matches);
-  useEffect(() => {
-    const media = matchMedia(query);
-    const update = () => setFine(media.matches);
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
-  return fine;
+function writeStoredTheme(value) {
+  try {
+    localStorage.setItem("valley-theme", value);
+  } catch {}
 }
 function App() {
   const [welcome, setWelcome] = useState(firstLanding);
-  const customCursor = useCustomCursor();
-  const finePointer = useFinePointer();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const customCursor = useMediaQuery(pointerQuery);
+  const finePointer = useMediaQuery("(min-width: 721px) and (pointer: fine)");
   const [liveActivity, setActivity] = useState(fallbackActivity);
   const [hash, route] = useState(location.hash);
   const recruiter = hash === "#recruiter";
-  const [theme, set] = useState(() => localStorage.getItem("valley-theme"));
+  const [theme, set] = useState(readStoredTheme);
   const night = theme ? theme === "dark" : recruiter;
+  const nightRef = useRef(night);
+  nightRef.current = night;
   const themeTransition = useRef(0);
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", night);
+  }, [night]);
   const toggle = () => {
-    const value = night ? "light" : "dark";
-    localStorage.setItem("valley-theme", value);
+    const value = nightRef.current ? "light" : "dark";
+    nightRef.current = value === "dark";
+    writeStoredTheme(value);
+    const root = document.documentElement;
+    const id = ++themeTransition.current;
     if (
       !document.startViewTransition ||
       matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
+      delete root.dataset.themeSwap;
+      delete root.dataset.themeDir;
       set(value);
       return;
     }
-    const id = ++themeTransition.current;
-    const root = document.documentElement;
-    root.dataset.themeDir = value === "dark" ? "down" : "up";
-    const transition = document.startViewTransition(() => {
-      root.dataset.themeSwap = "";
-      flushSync(() => set(value));
-    });
-    transition.finished.finally(() => {
-      if (themeTransition.current === id) {
-        delete root.dataset.themeSwap;
-        delete root.dataset.themeDir;
-      }
-    });
+    try {
+      root.dataset.themeDir = value === "dark" ? "down" : "up";
+      const transition = document.startViewTransition(() => {
+        root.dataset.themeSwap = "";
+        flushSync(() => set(value));
+      });
+      transition.ready.catch(() => {});
+      transition.finished
+        .catch(() => {})
+        .finally(() => {
+          if (themeTransition.current === id) {
+            delete root.dataset.themeSwap;
+            delete root.dataset.themeDir;
+          }
+        });
+    } catch {
+      delete root.dataset.themeSwap;
+      delete root.dataset.themeDir;
+      set(value);
+    }
   };
   useEffect(() => {
     const controller = new AbortController();
@@ -881,24 +1001,29 @@ function App() {
   return (
     <MotionConfig reducedMotion="user">
       {welcome && <Welcome finish={setWelcome} />}
-      <main inert={welcome} className={night ? "dark" : ""}>
+      <div className={"app" + (night ? " dark" : "")} inert={welcome}>
+        <a className="skip-link" href={recruiter ? "#main" : "#home"}>
+          Skip to content
+        </a>
         {!welcome && finePointer && <Scrollbar />}
-        <Header {...{ night, toggle, recruiter }} />
-        {recruiter ? (
-          <Recruiter activity={liveActivity} />
-        ) : (
-          <>
-            {!welcome && customCursor && <CursorFollower />}
-            <Hero activity={liveActivity} />
-            <About />
-            <Skills />
-            <Work night={night} />
-            <Journey />
-            <Activity activity={liveActivity} />
-            <Contact />
-          </>
-        )}
-      </main>
+        <Header {...{ night, toggle, recruiter, menuOpen, setMenuOpen }} />
+        <main id="main" inert={menuOpen && !recruiter}>
+          {recruiter ? (
+            <Recruiter activity={liveActivity} />
+          ) : (
+            <>
+              {!welcome && customCursor && <CursorFollower />}
+              <Hero activity={liveActivity} />
+              <About />
+              <Skills />
+              <Work night={night} />
+              <Journey />
+              <Activity activity={liveActivity} />
+            </>
+          )}
+        </main>
+        {!recruiter && <Contact inert={menuOpen} />}
+      </div>
     </MotionConfig>
   );
 }

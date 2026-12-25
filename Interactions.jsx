@@ -28,27 +28,55 @@ export function Aurora() {
   );
 }
 
+export const pointerQuery =
+  "(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)";
+
+export function useMediaQuery(query) {
+  const [matches, setMatches] = useState(
+    () => typeof window !== "undefined" && matchMedia(query).matches,
+  );
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const media = matchMedia(query);
+    const update = () => setMatches(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, [query]);
+  return matches;
+}
+
 // Hover.dev Slide Tabs, adapted for anchors, scroll-spy state and keyboard focus.
 export function SlideLinks({ active, labels, close }) {
   const track = useRef(null);
   const pinned = useRef(null);
+  const hovered = useRef(null);
   const clearPin = useRef(null);
   const [position, set] = useState({ left: 0, width: 0, opacity: 0 });
   function moveTo(link) {
-    if (!link) return set((p) => ({ ...p, opacity: 0 }));
-    set({ left: link.offsetLeft, width: link.offsetWidth, opacity: 1 });
+    set((prev) => {
+      if (!link) return prev.opacity === 0 ? prev : { ...prev, opacity: 0 };
+      const next = { left: link.offsetLeft, width: link.offsetWidth, opacity: 1 };
+      return prev.left === next.left &&
+        prev.width === next.width &&
+        prev.opacity === next.opacity
+        ? prev
+        : next;
+    });
   }
   const settle = () => {
+    const el = track.current;
+    if (!el) return;
+    if (hovered.current && el.contains(hovered.current)) {
+      moveTo(hovered.current);
+      return;
+    }
     const selector = pinned.current
       ? `a[href="#${pinned.current}"]`
       : '[aria-current="location"]';
-    moveTo(track.current?.querySelector(selector));
+    moveTo(el.querySelector(selector));
   };
   useEffect(() => {
-    if (pinned.current && active === pinned.current) {
-      pinned.current = null;
-      clearTimeout(clearPin.current);
-    }
     const el = track.current;
     if (!el) return;
     const mobile = matchMedia("(max-width: 1020px)");
@@ -66,15 +94,28 @@ export function SlideLinks({ active, labels, close }) {
       observer?.disconnect();
       mobile.removeEventListener("change", sync);
     };
+  }, []);
+  useEffect(() => {
+    if (pinned.current && active === pinned.current) {
+      pinned.current = null;
+      clearTimeout(clearPin.current);
+    }
+    if (!matchMedia("(max-width: 1020px)").matches) settle();
   }, [active]);
   useEffect(() => () => clearTimeout(clearPin.current), []);
   return (
     <div
       className="slide-links"
       ref={track}
-      onMouseLeave={settle}
+      onMouseLeave={() => {
+        hovered.current = null;
+        settle();
+      }}
       onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) settle();
+        if (!e.currentTarget.contains(e.relatedTarget)) {
+          hovered.current = null;
+          settle();
+        }
       }}
     >
       {labels.map((label) => {
@@ -84,15 +125,26 @@ export function SlideLinks({ active, labels, close }) {
             href={"#" + id}
             key={label}
             aria-current={active === id ? "location" : undefined}
-            onFocus={(e) => moveTo(e.currentTarget)}
-            onMouseEnter={(e) => moveTo(e.currentTarget)}
+            onFocus={(e) => {
+              hovered.current = e.currentTarget;
+              moveTo(e.currentTarget);
+            }}
+            onMouseEnter={(e) => {
+              hovered.current = e.currentTarget;
+              moveTo(e.currentTarget);
+            }}
             onClick={(e) => {
-              pinned.current = id;
-              clearTimeout(clearPin.current);
-              clearPin.current = setTimeout(() => {
-                pinned.current = null;
-                settle();
-              }, 1000);
+              if (
+                !matchMedia("(max-width: 1020px)").matches &&
+                !matchMedia("(prefers-reduced-motion: reduce)").matches
+              ) {
+                pinned.current = id;
+                clearTimeout(clearPin.current);
+                clearPin.current = setTimeout(() => {
+                  pinned.current = null;
+                  settle();
+                }, 1000);
+              }
               moveTo(e.currentTarget);
               close();
             }}
@@ -164,11 +216,10 @@ export function CursorFollower() {
 
   useEffect(() => {
     const el = ring.current;
-    const media = matchMedia(
-      "(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)",
-    );
+    const media = matchMedia(pointerQuery);
     function hide() {
       el.removeAttribute("data-visible");
+      el.removeAttribute("data-hover");
       el.removeAttribute("data-down");
       delete document.documentElement.dataset.customCursor;
     }
@@ -185,7 +236,9 @@ export function CursorFollower() {
       }
     }
     function over(event) {
-      const hover = !!event.target.closest(
+      if (event.pointerType !== "mouse" || !el.hasAttribute("data-visible"))
+        return;
+      const hover = !!event.target?.closest?.(
         "button, a, .bio-window, .heatmap i",
       );
       if (el.hasAttribute("data-hover") !== hover) {
@@ -193,6 +246,8 @@ export function CursorFollower() {
       }
     }
     function press(event) {
+      if (event.pointerType !== "mouse") return;
+      if (event.type === "pointerdown" && event.button !== 0) return;
       el.toggleAttribute("data-down", event.type === "pointerdown");
     }
     let controller;
@@ -237,57 +292,101 @@ export function Scrollbar() {
     const bar = thumb.current;
     if (!el || !bar) return;
     let frame = 0;
+    let dragFrame = 0;
+    let pendingScrollY = 0;
     let maxScroll = 0;
     let trackHeight = 0;
+    let trackTop = 0;
+    let viewportWidth = window.innerWidth;
     let thumbHeight = 0;
     let dragging = false;
+    let activePointerId = null;
     let dragOffset = 0;
     let near = false;
     let scrollTimer = 0;
     let scrolling = false;
+    let lastVisible = false;
+    let lastDragging = false;
 
     function syncVisibility() {
-      el.toggleAttribute("data-visible", maxScroll > 4 && (near || scrolling || dragging));
-      el.toggleAttribute("data-dragging", dragging);
-      document.documentElement.toggleAttribute("data-scrollbar-drag", dragging);
+      const visible = maxScroll > 4 && (near || scrolling || dragging);
+      if (visible !== lastVisible) {
+        lastVisible = visible;
+        el.toggleAttribute("data-visible", visible);
+      }
+      if (dragging !== lastDragging) {
+        lastDragging = dragging;
+        el.toggleAttribute("data-dragging", dragging);
+        document.documentElement.toggleAttribute("data-scrollbar-drag", dragging);
+      }
     }
     function position() {
       frame = 0;
-      const y = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+      const y =
+        maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
       const travel = Math.max(0, trackHeight - thumbHeight);
       bar.style.transform = `translate3d(0, ${y * travel}px, 0)`;
     }
     function schedule() {
       if (!frame) frame = requestAnimationFrame(position);
     }
+    function scheduleScroll(top) {
+      const travel = Math.max(1, trackHeight - thumbHeight);
+      const clamped = Math.min(travel, Math.max(0, top));
+      pendingScrollY = (clamped / travel) * maxScroll;
+      if (!dragFrame) {
+        dragFrame = requestAnimationFrame(() => {
+          dragFrame = 0;
+          window.scrollTo({ top: pendingScrollY, behavior: "instant" });
+        });
+      }
+    }
+    function endDrag(pointerId) {
+      if (!dragging) return;
+      dragging = false;
+      activePointerId = null;
+      if (
+        pointerId !== undefined &&
+        el.hasPointerCapture?.(pointerId)
+      ) {
+        try {
+          el.releasePointerCapture(pointerId);
+        } catch {}
+      }
+      syncVisibility();
+    }
     function measure() {
       const vh = window.innerHeight;
       const sh = document.documentElement.scrollHeight;
+      viewportWidth = window.innerWidth;
       maxScroll = Math.max(0, sh - vh);
       trackHeight = el.clientHeight;
+      trackTop = el.getBoundingClientRect().top;
       thumbHeight =
         maxScroll > 4 ? Math.max(40, Math.round((vh / sh) * trackHeight)) : 0;
       bar.style.height = thumbHeight + "px";
+      if (maxScroll <= 4 && dragging) endDrag(activePointerId);
       syncVisibility();
       schedule();
     }
     function onPointerMove(e) {
       if (dragging) {
-        const rect = el.getBoundingClientRect();
-        const travel = Math.max(1, trackHeight - thumbHeight);
-        const top = Math.min(travel, Math.max(0, e.clientY - rect.top - dragOffset));
-        window.scrollTo({ top: (top / travel) * maxScroll, behavior: "instant" });
+        if (activePointerId !== null && e.pointerId !== activePointerId) return;
+        scheduleScroll(e.clientY - trackTop - dragOffset);
         return;
       }
-      const close = e.clientX >= window.innerWidth - 52;
+      if (e.pointerType !== "mouse") return;
+      const close = e.clientX >= viewportWidth - 52;
       if (close !== near) {
         near = close;
         syncVisibility();
       }
     }
     function onScroll() {
-      scrolling = true;
-      syncVisibility();
+      if (!scrolling) {
+        scrolling = true;
+        syncVisibility();
+      }
       clearTimeout(scrollTimer);
       scrollTimer = setTimeout(() => {
         scrolling = false;
@@ -300,44 +399,54 @@ export function Scrollbar() {
       near = false;
       syncVisibility();
     }
+    function onBlur() {
+      near = false;
+      endDrag(activePointerId);
+      syncVisibility();
+    }
     function onPointerDown(e) {
-      if (e.button !== 0 || maxScroll <= 4) return;
+      if (dragging || e.button !== 0 || maxScroll <= 4) return;
       e.preventDefault();
       dragging = true;
-      el.setPointerCapture(e.pointerId);
+      activePointerId = e.pointerId;
+      try {
+        el.setPointerCapture(e.pointerId);
+      } catch {}
       const barRect = bar.getBoundingClientRect();
       if (e.target === bar) {
         dragOffset = e.clientY - barRect.top;
       } else {
         dragOffset = thumbHeight / 2;
-        const rect = el.getBoundingClientRect();
-        const travel = Math.max(1, trackHeight - thumbHeight);
-        const top = Math.min(travel, Math.max(0, e.clientY - rect.top - dragOffset));
-        window.scrollTo({ top: (top / travel) * maxScroll, behavior: "instant" });
+        scheduleScroll(e.clientY - trackTop - dragOffset);
       }
       syncVisibility();
     }
     function onPointerUp(e) {
-      if (!dragging) return;
-      dragging = false;
-      el.releasePointerCapture?.(e.pointerId);
-      near = e.clientX >= window.innerWidth - 52;
-      syncVisibility();
+      if (!dragging || (activePointerId !== null && e.pointerId !== activePointerId))
+        return;
+      near = e.pointerType === "mouse" && e.clientX >= viewportWidth - 52;
+      endDrag(e.pointerId);
+    }
+    function onLostCapture() {
+      endDrag();
     }
 
     const sizes = new ResizeObserver(measure);
     sizes.observe(document.body);
     measure();
+    document.fonts?.ready.then(measure);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", measure, { passive: true });
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     document.documentElement.addEventListener("pointerleave", onLeave);
-    window.addEventListener("blur", onLeave);
+    window.addEventListener("blur", onBlur);
     el.addEventListener("pointerdown", onPointerDown);
     el.addEventListener("pointerup", onPointerUp);
     el.addEventListener("pointercancel", onPointerUp);
+    el.addEventListener("lostpointercapture", onLostCapture);
     return () => {
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(dragFrame);
       clearTimeout(scrollTimer);
       document.documentElement.removeAttribute("data-scrollbar-drag");
       sizes.disconnect();
@@ -345,10 +454,11 @@ export function Scrollbar() {
       window.removeEventListener("resize", measure);
       window.removeEventListener("pointermove", onPointerMove);
       document.documentElement.removeEventListener("pointerleave", onLeave);
-      window.removeEventListener("blur", onLeave);
+      window.removeEventListener("blur", onBlur);
       el.removeEventListener("pointerdown", onPointerDown);
       el.removeEventListener("pointerup", onPointerUp);
       el.removeEventListener("pointercancel", onPointerUp);
+      el.removeEventListener("lostpointercapture", onLostCapture);
     };
   }, []);
   return (

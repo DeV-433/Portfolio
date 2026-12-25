@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { ArrowUpRight, MapPin, Clock3 } from "lucide-react";
 
 const staticProfiles = [
@@ -110,25 +110,31 @@ function Horizon({ page }) {
 }
 export default function Personal({ activity }) {
   const card = useRef(null);
-  const profiles = [
-    ...staticProfiles,
-    [
-      "Activity",
-      "DeV-433 on GitHub",
-      "I made " +
-        activity.total +
-        " contributions across " +
-        activity.days.filter(([, count]) => count > 0).length +
-        " active days in the year through " +
-        new Date(activity.days.at(-1)[0]).toLocaleDateString("en-GB", {
-          dateStyle: "medium",
-          timeZone: "UTC",
-        }) +
-        ". Explore the calendar to see when I was coding.",
-      "My activity",
-      "#activity",
+  const profiles = useMemo(
+    () => [
+      ...staticProfiles,
+      [
+        "Activity",
+        "DeV-433 on GitHub",
+        "I made " +
+          activity.total +
+          " contributions across " +
+          activity.days.filter(([, count]) => count > 0).length +
+          " active days in the year through " +
+          new Date(activity.days.at(-1)[0] + "T00:00:00Z").toLocaleDateString(
+            "en-GB",
+            {
+              dateStyle: "medium",
+              timeZone: "UTC",
+            },
+          ) +
+          ". Explore the calendar to see when I was coding.",
+        "My activity",
+        "#activity",
+      ],
     ],
-  ];
+    [activity],
+  );
   const [page, select] = useState(0);
   const start = useRef(null);
   const tabs = useRef(null);
@@ -184,15 +190,39 @@ export default function Personal({ activity }) {
         className="bio-window"
         onPointerDown={(e) => {
           if (e.isPrimary && e.button === 0 && !e.target.closest("a")) {
-            e.currentTarget.setPointerCapture(e.pointerId);
-            start.current = [e.clientX, e.clientY];
+            start.current = { id: e.pointerId, x: e.clientX, y: e.clientY, captured: false };
+            if (e.pointerType !== "touch") {
+              try {
+                e.currentTarget.setPointerCapture(e.pointerId);
+                start.current.captured = true;
+                e.currentTarget.dataset.dragging = "";
+              } catch {}
+            }
           }
         }}
-        onPointerCancel={() => (start.current = null)}
+        onPointerMove={(e) => {
+          const s = start.current;
+          if (!s || e.pointerId !== s.id || s.captured) return;
+          const dx = Math.abs(e.clientX - s.x);
+          const dy = Math.abs(e.clientY - s.y);
+          if (dx > 8 && dx > dy * 1.4) {
+            try {
+              e.currentTarget.setPointerCapture(e.pointerId);
+              s.captured = true;
+              e.currentTarget.dataset.dragging = "";
+            } catch {}
+          }
+        }}
+        onPointerCancel={(e) => {
+          start.current = null;
+          delete e.currentTarget.dataset.dragging;
+        }}
         onPointerUp={(e) => {
-          if (!start.current || !e.isPrimary) return;
-          const dx = e.clientX - start.current[0],
-            dy = e.clientY - start.current[1];
+          const s = start.current;
+          delete e.currentTarget.dataset.dragging;
+          if (!s || e.pointerId !== s.id) return;
+          const dx = e.clientX - s.x;
+          const dy = e.clientY - s.y;
           if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4)
             go(page - Math.sign(dx));
           start.current = null;
@@ -201,7 +231,6 @@ export default function Personal({ activity }) {
         <div
           className="bio-track"
           style={{ transform: "translateX(" + -page * 100 + "%)" }}
-          aria-live="polite"
         >
           {profiles.map(([label, title, body, action, href], i) => (
             <section

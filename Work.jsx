@@ -12,6 +12,13 @@ const loadMeshGradient = () =>
     default: m.MeshGradient,
   }));
 const MeshGradient = lazy(loadMeshGradient);
+const meshStyle = {
+  position: "absolute",
+  inset: 0,
+  width: "100%",
+  height: "100%",
+};
+const darkAuroraColors = aurora.colors.slice(0, 3);
 export const source = "https://github.com/sreenivasivbieb/Team_Tajmahal";
 export const demo = "https://teamtajmahal.vercel.app/";
 const steps = [
@@ -38,7 +45,6 @@ export default function Work({ night }) {
   const [index, set] = useState(0);
   const [Icon, title, body, tags] = steps[index];
   const panel = useRef();
-  const visible = useInView(panel);
   const near = useInView(panel, { once: true, margin: "400px" });
   const reduced = useReducedMotion();
   const [webgl, setWebgl] = useState(false);
@@ -93,16 +99,11 @@ export default function Work({ night }) {
           {webgl && (
             <Suspense fallback={null}>
               <MeshGradient
-                style={{
-                  position: "absolute",
-                  inset: 0,
-                  width: "100%",
-                  height: "100%",
-                }}
+                style={meshStyle}
                 minPixelRatio={1}
                 maxPixelCount={400000}
-                colors={night ? aurora.colors.slice(0, 3) : aurora.colors}
-                speed={visible && !reduced ? aurora.speed : 0}
+                colors={night ? darkAuroraColors : aurora.colors}
+                speed={reduced ? 0 : aurora.speed}
               />
             </Suspense>
           )}
@@ -111,7 +112,6 @@ export default function Work({ night }) {
               {steps.map((s, i) => (
                 <button
                   key={i}
-                  aria-label={s[1]}
                   aria-pressed={i === index}
                   onClick={() => set(i)}
                 >

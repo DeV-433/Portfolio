@@ -99,6 +99,14 @@ export default function Welcome({ finish }) {
     observer.observe(target.firstElementChild);
     window.addEventListener("resize", schedulePosition);
     const skip = () => finish(false);
+    const onKey = (e) => {
+      if (["Shift", "Control", "Alt", "Meta", "Tab"].includes(e.key)) return;
+      skip();
+    };
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const onMotion = () => {
+      if (reduced.matches) skip();
+    };
     const timer = setTimeout(skip, 1500);
     const begin = performance.now();
     let frame;
@@ -114,8 +122,9 @@ export default function Welcome({ finish }) {
       if (progress < 1) frame = requestAnimationFrame(count);
     }
     frame = requestAnimationFrame(count);
-    window.addEventListener("keydown", skip);
+    window.addEventListener("keydown", onKey);
     window.addEventListener("hashchange", skip);
+    reduced.addEventListener("change", onMotion);
     return () => {
       delete document.documentElement.dataset.welcome;
       clearTimeout(timer);
@@ -123,8 +132,9 @@ export default function Welcome({ finish }) {
       if (measureFrame) cancelAnimationFrame(measureFrame);
       observer.disconnect();
       window.removeEventListener("resize", schedulePosition);
-      window.removeEventListener("keydown", skip);
+      window.removeEventListener("keydown", onKey);
       window.removeEventListener("hashchange", skip);
+      reduced.removeEventListener("change", onMotion);
     };
   }, [finish]);
   return (
