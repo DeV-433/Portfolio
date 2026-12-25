@@ -246,7 +246,7 @@ footer#contact {
   --accent: #89edc9;
   --muted: #c2d6de;
   --line: #304247;
-  padding: clamp(60px, 6vw, 108px) 5% 3.8vw;
+  padding: clamp(54px, 5.4vw, 97px) 4.5% 3.4vw;
 }
 footer .label {
   margin-bottom: 30px;
@@ -258,7 +258,7 @@ footer .email {
   font-size: clamp(16px, 1.65vw, 26px);
 }
 .foot {
-  margin-top: 62px;
+  margin-top: 56px;
   padding-block: 18px;
   background:
     linear-gradient(90deg, transparent, var(--line) 18% 82%, transparent) top /
@@ -1161,11 +1161,11 @@ html[data-scrollbar-drag] .cursor-ring {
 @media (min-width: 1700px) {
   header,
   footer#contact {
-    padding-inline: max(5%, (100vw - 1560px) / 2);
+    padding-inline: max(4.5%, (100vw - 1715px) / 2);
   }
   .base {
-    left: max(5%, (100vw - 1560px) / 2);
-    right: max(5%, (100vw - 1560px) / 2);
+    left: max(4.5%, (100vw - 1715px) / 2);
+    right: max(4.5%, (100vw - 1715px) / 2);
   }
 }
 @media (max-width: 880px) {

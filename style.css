@@ -31,7 +31,7 @@ main {
   --line: #cededf;
   --accent: #006d69;
   --highlight: #8fe8cc;
-  --pad: max(7.5vw, (100vw - 1320px)/2);
+  --pad: max(6.75vw, (100vw - 1450px)/2);
   background: var(--paper);
   color: var(--ink);
   min-height: 100svh;
@@ -124,7 +124,7 @@ header {
   position: fixed;
   inset: 0 0 auto;
   z-index: 10;
-  padding: 14px 5%;
+  padding: 14px 4.5%;
   color: var(--ink);
   font-size: 15px;
   font-weight: 700;
@@ -212,8 +212,8 @@ nav a {
 .base {
   position: absolute;
   bottom: 4%;
-  left: 5%;
-  right: 5%;
+  left: 4.5%;
+  right: 4.5%;
 }
 .socials {
   gap: 22px;
@@ -252,7 +252,7 @@ nav a {
   animation-delay: 0.25s;
 }
 .block {
-  padding: clamp(64px, 5.6vw, 104px) var(--pad);
+  padding: clamp(58px, 5vw, 94px) var(--pad);
   position: relative;
   isolation: isolate;
 }
@@ -263,12 +263,12 @@ nav a {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--accent);
-  margin-bottom: 36px;
+  margin-bottom: 32px;
 }
 .columns {
   display: grid;
   grid-template-columns: 0.95fr 1.05fr;
-  gap: 6vw;
+  gap: 5.4vw;
   align-items: center;
 }
 .columns p,
@@ -462,7 +462,7 @@ nav a {
 #journey article {
   display: flex;
   gap: 24px;
-  max-width: 800px;
+  max-width: 880px;
   margin: auto;
   padding: 32px;
   background: var(--paper);
@@ -625,11 +625,11 @@ footer .email {
 }
 @media (max-width: 1020px) {
   main {
-    --pad: 6vw;
+    --pad: 5.4vw;
   }
   .columns {
     grid-template-columns: 1fr;
-    gap: 42px;
+    gap: 38px;
   }
   .menu {
     display: flex;
