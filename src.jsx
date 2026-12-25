@@ -1,6 +1,7 @@
 import Welcome, { firstLanding, Mark, Name } from "./Welcome";
 import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
+import { flushSync } from "react-dom";
 import {
   ArrowUpRight,
   ArrowDown,
@@ -781,10 +782,26 @@ function App() {
   const recruiter = hash === "#recruiter";
   const [theme, set] = useState(() => localStorage.getItem("valley-theme"));
   const night = theme ? theme === "dark" : recruiter;
+  const themeTransition = useRef(0);
   const toggle = () => {
     const value = night ? "light" : "dark";
     localStorage.setItem("valley-theme", value);
-    set(value);
+    if (
+      !document.startViewTransition ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      set(value);
+      return;
+    }
+    const id = ++themeTransition.current;
+    const root = document.documentElement;
+    const transition = document.startViewTransition(() => {
+      root.dataset.themeSwap = "";
+      flushSync(() => set(value));
+    });
+    transition.finished.finally(() => {
+      if (themeTransition.current === id) delete root.dataset.themeSwap;
+    });
   };
   useEffect(() => {
     const controller = new AbortController();

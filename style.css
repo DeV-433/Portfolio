@@ -934,12 +934,6 @@ footer {
   transform: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  main,
-  header,
-  .block,
-  .profile p,
-  .profile strong,
-  .profile .calendar,
   .line,
   .months,
   .status,
@@ -949,12 +943,8 @@ footer {
   .keys strong,
   #journey article,
   #journey p,
-  footer,
   .profile .brief {
-    transition:
-      background-color 0.55s,
-      color 0.45s,
-      border-color 0.5s;
+    transition: border-color 0.25s;
   }
 }
 @media (max-width: 1020px) {

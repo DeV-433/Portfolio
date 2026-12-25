@@ -774,6 +774,22 @@ header.solid .rail {
   }
 }
 
+/* Snapshot both themes cleanly in lockstep via the View Transitions API. */
+html[data-theme-swap],
+html[data-theme-swap] *,
+html[data-theme-swap] *::before,
+html[data-theme-swap] *::after {
+  transition: none !important;
+}
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 360ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 /* Hide the system pointer on the main view while the spring follower is visible. */
 html[data-custom-cursor],
 html[data-custom-cursor] * {
