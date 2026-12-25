@@ -1,4 +1,4 @@
-html:has(.welcome) {
+html[data-welcome] {
   overflow: hidden;
 }
 .welcome {
@@ -8,11 +8,21 @@ html:has(.welcome) {
   overflow: hidden;
   cursor: pointer;
   color: #c3ffec;
-  animation: lift 500ms 1000ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  contain: layout style paint;
 }
+/* Move the statically rounded curtain and counter-translate its stage so only compositor transforms run. */
 .curtain {
   position: absolute;
   inset: 0 0 -15vh;
+  overflow: hidden;
+  border-radius: 0 0 50% 50% / 0 0 15vh 15vh;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  animation: lift 500ms 1000ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+.curtain-stage {
+  position: absolute;
+  inset: 0;
   background:
     radial-gradient(
       ellipse at 50% 43%,
@@ -21,13 +31,24 @@ html:has(.welcome) {
       transparent 57%
     ),
     radial-gradient(ellipse at 50% 110%, #197165, transparent 58%), #030c15;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  animation: lift-counter 500ms 1000ms cubic-bezier(0.65, 0, 0.35, 1) both;
 }
 @keyframes lift {
   from {
-    clip-path: inset(0 0 -16% 0 round 0 0 50% 50% / 0 0 15vh 15vh);
+    transform: translate3d(0, 0, 0);
   }
   to {
-    clip-path: inset(0 0 100% 0 round 0 0 50% 50% / 0 0 15vh 15vh);
+    transform: translate3d(0, -100%, 0);
+  }
+}
+@keyframes lift-counter {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 100%, 0);
   }
 }
 .currents {
@@ -40,12 +61,13 @@ html:has(.welcome) {
   stroke-width: 0.85;
   fill: none;
   opacity: 0.26;
+  will-change: transform, opacity;
   animation: rise 1.3s ease-out both;
 }
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(12vh) scaleX(1.15);
+    transform: translate3d(0, 12vh, 0) scaleX(1.15);
   }
 }
 /* Both copies use the same two measured lines, even when the web font loads late. */
@@ -58,6 +80,9 @@ html:has(.welcome) {
   animation-duration: 0s;
   animation-delay: 0s;
 }
+.welcome + main .status i {
+  animation-play-state: paused;
+}
 .opening-name {
   font:
     650 9vw/0.94 Tight,
@@ -67,51 +92,72 @@ html:has(.welcome) {
 .opening-name > span {
   position: absolute;
   transform-origin: 0 0;
-  animation:
-    land-name 0.37s 0.85s cubic-bezier(0.54, 0, 0.17, 1) both,
-    write-name 0.6s ease-out both;
+  color: #ebfffb;
+  will-change: transform;
+  animation: land-name 0.37s 0.85s cubic-bezier(0.54, 0, 0.17, 1) both;
 }
 .opening-name > span + span {
-  animation-delay: 0.86s, 0.13s;
+  animation-delay: 0.86s;
+}
+.opening-name > span > b {
+  display: block;
+  overflow: hidden;
+  font-weight: inherit;
+  padding: 0.14em 0.1em 0.18em;
+  margin: -0.14em -0.1em -0.18em;
+}
+.opening-name > span > b > i {
+  display: block;
+  font-style: normal;
+  will-change: transform, opacity;
+  animation: write-name 0.6s ease-out both;
+}
+.opening-name > span + span > b > i {
+  animation-delay: 0.13s;
 }
 @keyframes write-name {
   from {
-    clip-path: inset(-12% 0 110% -8%);
     opacity: 0;
-    translate: 0 0.34em;
+    transform: translate3d(0, 0.9em, 0);
   }
   to {
-    clip-path: inset(-12% -10% -16% -8%);
     opacity: 1;
-    translate: 0 0;
+    transform: translate3d(0, 0, 0);
   }
 }
 @keyframes land-name {
   0% {
-    transform: translate(var(--from-x), var(--from-y)) scale(var(--from-scale));
-    color: #c5ffec;
-  }
-  52% {
-    color: #ebfffb;
+    transform: translate3d(var(--from-x), var(--from-y), 0)
+      scale(var(--from-scale));
   }
   100% {
-    transform: none;
-    color: #ebfffb;
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 .meter {
   position: absolute;
-  bottom: 10%;
+  bottom: 25vh;
   left: 50%;
-  translate: -50% 0;
+  transform: translate3d(-50%, 0, 0);
   display: flex;
   align-items: center;
   gap: 5px;
   font:
     500 13px ui-monospace,
     monospace;
+  font-variant-numeric: tabular-nums;
   color: #baffeb;
+  contain: layout style;
+  will-change: transform, opacity;
   animation: fade-meter 0.22s 0.94s both;
+}
+.meter span {
+  display: inline-block;
+  width: 3ch;
+  height: 1em;
+  line-height: 1;
+  text-align: right;
+  contain: strict;
 }
 .meter i {
   width: min(42vw, 280px);
@@ -128,6 +174,7 @@ html:has(.welcome) {
   transform-origin: left;
   background: #8effdf;
   box-shadow: 0 0 10px #61efbd;
+  will-change: transform;
   animation: charge 0.95s linear both;
 }
 @keyframes charge {
@@ -138,7 +185,7 @@ html:has(.welcome) {
 @keyframes fade-meter {
   to {
     opacity: 0;
-    transform: translateY(-10px);
+    transform: translate3d(-50%, -10px, 0);
   }
 }
 .welcome + main .intro > * {

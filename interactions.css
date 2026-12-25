@@ -761,7 +761,11 @@ header.solid .rail {
   }
 }
 
-/* Keep the system pointer and use a separate spring for the trailing halo. */
+/* Hide the system pointer on the main view while the spring follower is visible. */
+html[data-custom-cursor],
+html[data-custom-cursor] * {
+  cursor: none !important;
+}
 .cursor-ring {
   position: fixed;
   inset: 0 auto auto 0;

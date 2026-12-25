@@ -121,6 +121,7 @@ export function CursorFollower() {
     function hide() {
       el.removeAttribute("data-visible");
       el.removeAttribute("data-down");
+      delete document.documentElement.dataset.customCursor;
     }
     function move(event) {
       if (event.pointerType !== "mouse") return hide();
@@ -128,6 +129,7 @@ export function CursorFollower() {
         x.jump(event.clientX);
         y.jump(event.clientY);
         el.dataset.visible = "";
+        document.documentElement.dataset.customCursor = "";
       } else {
         x.set(event.clientX);
         y.set(event.clientY);
@@ -161,6 +163,7 @@ export function CursorFollower() {
     media.addEventListener("change", sync);
     return () => {
       controller?.abort();
+      delete document.documentElement.dataset.customCursor;
       media.removeEventListener("change", sync);
     };
   }, [x, y]);

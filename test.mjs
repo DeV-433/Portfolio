@@ -41,6 +41,12 @@ try {
   }
   await p.hover("nav a:nth-child(2)");
   assert.equal(await p.locator(".cursor-ring[data-visible]").count(), 0);
+  assert.equal(
+    await p
+      .locator("nav a:nth-child(2)")
+      .evaluate((el) => getComputedStyle(el).cursor),
+    "pointer",
+  );
   await p.waitForFunction(
     () => document.querySelector(".slide-links span").offsetWidth > 20,
   );
@@ -97,6 +103,12 @@ try {
   await p.goto(server.resolvedUrls.local[0] + "#home");
   await p.reload();
   await p.waitForSelector(".welcome");
+  assert.equal(
+    await p.evaluate(() =>
+      document.documentElement.hasAttribute("data-welcome"),
+    ),
+    true,
+  );
   assert.deepEqual(await p.locator(".opening-name span").allTextContents(), [
     "Devanshu",
     "Verma",
@@ -106,6 +118,12 @@ try {
     true,
   );
   await p.waitForSelector(".welcome", { state: "detached" });
+  assert.equal(
+    await p.evaluate(() =>
+      document.documentElement.hasAttribute("data-welcome"),
+    ),
+    false,
+  );
   await p.reload();
   await p.waitForSelector(".personal");
   assert.equal(await p.locator(".welcome").count(), 0);
@@ -120,6 +138,24 @@ try {
   await p.mouse.move(30, 200);
   assert.equal(await floatState(), "running");
   await p.waitForSelector(".cursor-ring[data-visible]", { state: "attached" });
+  assert.equal(
+    await p.evaluate(() =>
+      document.documentElement.hasAttribute("data-custom-cursor"),
+    ),
+    true,
+  );
+  for (const selector of [
+    "html",
+    ".theme",
+    "nav a",
+    ".bio-window",
+    ".heatmap i",
+  ]) {
+    assert.equal(
+      await p.locator(selector).first().evaluate((el) => getComputedStyle(el).cursor),
+      "none",
+    );
+  }
   await p.hover(".theme");
   await p.waitForSelector(".cursor-ring[data-hover]", { state: "attached" });
   await p.mouse.down();
@@ -224,6 +260,21 @@ try {
   await p.goto(server.resolvedUrls.local[0] + "?view=recruiter#r-skills");
   await p.waitForSelector(".profile");
   assert.equal(new URL(p.url()).hash, "#recruiter");
+  await p.mouse.move(40, 40);
+  assert.equal(
+    await p.evaluate(() =>
+      document.documentElement.hasAttribute("data-custom-cursor"),
+    ),
+    false,
+  );
+  assert.equal(
+    await p.evaluate(() => getComputedStyle(document.documentElement).cursor),
+    "auto",
+  );
+  assert.equal(
+    await p.locator(".mode").evaluate((el) => getComputedStyle(el).cursor),
+    "pointer",
+  );
   await p.click(".mode");
   await p.waitForSelector("#home");
   await p.goto(server.resolvedUrls.local[0] + "?legacy=1#stack");

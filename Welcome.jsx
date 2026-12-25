@@ -2,6 +2,13 @@ import { useLayoutEffect, useRef } from "react";
 import "./welcome.css";
 
 const visitKey = "seaside-intro-seen";
+const currentPaths = Array.from({ length: 22 }, (_, i) => (
+  <path
+    key={i}
+    d={`M-10 ${150 + i * 14} C330 ${-190 + i * 29} 560 ${620 - i * 15} 850 ${300 + i * 6} S1250 ${-40 + i * 21} 1460 ${110 + i * 16}`}
+  />
+));
+
 export function firstLanding() {
   if (
     (location.hash && location.hash !== "#home") ||
@@ -42,22 +49,29 @@ export default function Welcome({ finish }) {
   const name = useRef(null);
   const percent = useRef(null);
   useLayoutEffect(() => {
+    document.documentElement.dataset.welcome = "";
     try {
       localStorage.setItem(visitKey, "1");
     } catch {}
     const target = document.querySelector(".intro h1");
     const layer = name.current;
+    let measureFrame = 0;
     const position = () => {
-      const type = getComputedStyle(target);
-      layer.style.fontSize = type.fontSize;
+      // Batch all layout reads before writing styles to avoid forced reflows.
+      const fontSize = getComputedStyle(target).fontSize;
       const bounds = target.getBoundingClientRect();
+      const lines = [
+        target.children[0].getBoundingClientRect(),
+        target.children[1].getBoundingClientRect(),
+      ];
       const scale = Math.min(
         1.24,
-        (innerWidth * 0.84) / target.firstElementChild.offsetWidth,
+        (innerWidth * 0.84) / lines[0].width,
         (innerHeight * 0.52) / bounds.height,
       );
+      layer.style.fontSize = fontSize;
       for (let i = 0; i < 2; i++) {
-        const line = target.children[i].getBoundingClientRect();
+        const line = lines[i];
         const text = layer.children[i];
         text.style.left = line.left + "px";
         text.style.top = line.top + "px";
@@ -72,31 +86,43 @@ export default function Welcome({ finish }) {
         text.style.setProperty("--from-scale", scale);
       }
     };
+    const schedulePosition = () => {
+      if (measureFrame) return;
+      measureFrame = requestAnimationFrame(() => {
+        measureFrame = 0;
+        position();
+      });
+    };
     position();
-    const observer = new ResizeObserver(position);
+    const observer = new ResizeObserver(schedulePosition);
     observer.observe(target);
     observer.observe(target.firstElementChild);
-    window.addEventListener("resize", position);
+    window.addEventListener("resize", schedulePosition);
     const skip = () => finish(false);
     const timer = setTimeout(skip, 1500);
     const begin = performance.now();
     let frame;
+    let lastValue = 0;
+    const percentText = percent.current?.firstChild;
     function count(now) {
       const progress = Math.min(1, Math.max(0, (now - begin) / 950));
-      percent.current.textContent = String(Math.floor(100 * progress)).padStart(
-        3,
-        "0",
-      );
+      const value = Math.floor(100 * progress);
+      if (value !== lastValue && percentText) {
+        lastValue = value;
+        percentText.nodeValue = String(value).padStart(3, "0");
+      }
       if (progress < 1) frame = requestAnimationFrame(count);
     }
     frame = requestAnimationFrame(count);
     window.addEventListener("keydown", skip);
     window.addEventListener("hashchange", skip);
     return () => {
+      delete document.documentElement.dataset.welcome;
       clearTimeout(timer);
       cancelAnimationFrame(frame);
+      if (measureFrame) cancelAnimationFrame(measureFrame);
       observer.disconnect();
-      window.removeEventListener("resize", position);
+      window.removeEventListener("resize", schedulePosition);
       window.removeEventListener("keydown", skip);
       window.removeEventListener("hashchange", skip);
     };
@@ -104,25 +130,31 @@ export default function Welcome({ finish }) {
   return (
     <div className="welcome" aria-hidden="true" onClick={() => finish(false)}>
       <div className="curtain">
-        <svg
-          className="currents"
-          viewBox="0 0 1440 540"
-          preserveAspectRatio="none"
-        >
-          {Array.from({ length: 22 }, (_, i) => (
-            <path
-              key={i}
-              d={`M-10 ${150 + i * 14} C330 ${-190 + i * 29} 560 ${620 - i * 15} 850 ${300 + i * 6} S1250 ${-40 + i * 21} 1460 ${110 + i * 16}`}
-            />
-          ))}
-        </svg>
-      </div>
-      <div className="opening-name" ref={name}>
-        <Name />
-      </div>
-      <div className="meter">
-        <i />
-        <span ref={percent}>000</span>%
+        <div className="curtain-stage">
+          <svg
+            className="currents"
+            viewBox="0 0 1440 540"
+            preserveAspectRatio="none"
+          >
+            {currentPaths}
+          </svg>
+          <div className="opening-name" ref={name}>
+            <span>
+              <b>
+                <i>Devanshu</i>
+              </b>
+            </span>{" "}
+            <span>
+              <b>
+                <i>Verma</i>
+              </b>
+            </span>
+          </div>
+          <div className="meter">
+            <i />
+            <span ref={percent}>000</span>%
+          </div>
+        </div>
       </div>
     </div>
   );
