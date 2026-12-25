@@ -16,6 +16,16 @@
 .dark .aurora {
   opacity: 0.32;
 }
+/* Fade the hero aurora cleanly into --paper before #about's curved edge. */
+#home::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: clamp(140px, 26svh, 260px);
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--paper));
+}
 .intro .btn:hover svg,
 .source:hover svg {
   translate: 2px -2px;

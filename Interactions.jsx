@@ -31,14 +31,24 @@ export function Aurora() {
 // Hover.dev Slide Tabs, adapted for anchors, scroll-spy state and keyboard focus.
 export function SlideLinks({ active, labels, close }) {
   const track = useRef(null);
+  const pinned = useRef(null);
+  const clearPin = useRef(null);
   const [position, set] = useState({ left: 0, width: 0, opacity: 0 });
   function moveTo(link) {
     if (!link) return set((p) => ({ ...p, opacity: 0 }));
     set({ left: link.offsetLeft, width: link.offsetWidth, opacity: 1 });
   }
-  const settle = () =>
-    moveTo(track.current?.querySelector('[aria-current="location"]'));
+  const settle = () => {
+    const selector = pinned.current
+      ? `a[href="#${pinned.current}"]`
+      : '[aria-current="location"]';
+    moveTo(track.current?.querySelector(selector));
+  };
   useEffect(() => {
+    if (pinned.current && active === pinned.current) {
+      pinned.current = null;
+      clearTimeout(clearPin.current);
+    }
     const el = track.current;
     if (!el) return;
     const mobile = matchMedia("(max-width: 1020px)");
@@ -57,6 +67,7 @@ export function SlideLinks({ active, labels, close }) {
       mobile.removeEventListener("change", sync);
     };
   }, [active]);
+  useEffect(() => () => clearTimeout(clearPin.current), []);
   return (
     <div
       className="slide-links"
@@ -66,21 +77,30 @@ export function SlideLinks({ active, labels, close }) {
         if (!e.currentTarget.contains(e.relatedTarget)) settle();
       }}
     >
-      {labels.map((label) => (
-        <a
-          href={"#" + label.toLowerCase()}
-          key={label}
-          aria-current={active === label.toLowerCase() ? "location" : undefined}
-          onFocus={(e) => moveTo(e.currentTarget)}
-          onMouseEnter={(e) => moveTo(e.currentTarget)}
-          onClick={() => {
-            moveTo(null);
-            close();
-          }}
-        >
-          {label}
-        </a>
-      ))}
+      {labels.map((label) => {
+        const id = label.toLowerCase();
+        return (
+          <a
+            href={"#" + id}
+            key={label}
+            aria-current={active === id ? "location" : undefined}
+            onFocus={(e) => moveTo(e.currentTarget)}
+            onMouseEnter={(e) => moveTo(e.currentTarget)}
+            onClick={(e) => {
+              pinned.current = id;
+              clearTimeout(clearPin.current);
+              clearPin.current = setTimeout(() => {
+                pinned.current = null;
+                settle();
+              }, 1000);
+              moveTo(e.currentTarget);
+              close();
+            }}
+          >
+            {label}
+          </a>
+        );
+      })}
       <motion.span
         aria-hidden="true"
         initial={false}
