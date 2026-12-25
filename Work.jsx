@@ -41,33 +41,24 @@ export default function Work({ night }) {
   const visible = useInView(panel);
   const near = useInView(panel, { once: true, margin: "400px" });
   const reduced = useReducedMotion();
-  const [ready, setReady] = useState(false);
   const [webgl, setWebgl] = useState(false);
   useEffect(() => {
-    if (near) {
-      setReady(true);
+    const enable = () =>
       setWebgl(!!document.createElement("canvas").getContext("webgl2"));
-      return;
-    }
+    if (near) return enable();
     let idle;
     const timer = setTimeout(() => {
-      const warm = () => {
-        loadMeshGradient().then(() => {
-          setReady(true);
-          setWebgl(!!document.createElement("canvas").getContext("webgl2"));
-        });
-      };
+      const warm = () => loadMeshGradient().then(enable);
       idle = window.requestIdleCallback
         ? requestIdleCallback(warm, { timeout: 2000 })
         : setTimeout(warm, 200);
     }, 1700);
     return () => {
       clearTimeout(timer);
-      if (idle) {
+      if (idle)
         window.cancelIdleCallback
           ? cancelIdleCallback(idle)
           : clearTimeout(idle);
-      }
     };
   }, [near]);
   return (
@@ -99,7 +90,7 @@ export default function Work({ night }) {
           </div>
         </div>
         <div className="panel" ref={panel}>
-          {ready && webgl && (
+          {webgl && (
             <Suspense fallback={null}>
               <MeshGradient
                 style={{

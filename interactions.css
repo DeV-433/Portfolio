@@ -16,9 +16,6 @@
 .dark .aurora {
   opacity: 0.32;
 }
-.intro .btn:not(.ghost) {
-  box-shadow: 0 8px 28px #14395424;
-}
 .intro .btn:hover svg,
 .source:hover svg {
   translate: 2px -2px;
@@ -170,7 +167,7 @@ footer .email {
   overflow: hidden;
   border-radius: 26px;
   background: var(--paper);
-  border: 1px solid #89a9b64a;
+  border: 1px solid transparent;
   will-change: transform;
   animation:
     enter 0.62s 0.16s backwards,
@@ -523,8 +520,7 @@ main .btn:not(.ghost):active {
     inset 0 -1px 2px #fff3;
 }
 .readout,
-#journey article,
-.personal {
+#journey article {
   box-shadow: var(--panel-shadow);
   border-color: transparent;
 }

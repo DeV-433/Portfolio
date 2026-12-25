@@ -1,41 +1,22 @@
 import { useEffect, useState, useRef } from "react";
 import { ArrowUpRight, MapPin, Clock3 } from "lucide-react";
-import fallbackActivity from "./activity.json";
 
-function buildProfiles(activity) {
-  return [
-    [
-      "Focus",
-      "What I like building",
-      "I build tools for the moment you open an unfamiliar codebase and wonder where to start. I’m especially interested in how AI finds the right files.",
-      "My toolkit",
-      "#skills",
-    ],
-    [
-      "Education",
-      "IIIT Naya Raipur",
-      "I’m studying Data Science and Artificial Intelligence. I expect to finish my B.Tech in May 2028. My current CGPA is 8.67/10.",
-      "My journey",
-      "#journey",
-    ],
-    [
-      "Activity",
-      "DeV-433 on GitHub",
-      "I made " +
-        activity.total +
-        " contributions across " +
-        activity.days.filter(([, count]) => count > 0).length +
-        " active days in the year through " +
-        new Date(activity.days.at(-1)[0]).toLocaleDateString("en-GB", {
-          dateStyle: "medium",
-          timeZone: "UTC",
-        }) +
-        ". Explore the calendar to see when I was coding.",
-      "My activity",
-      "#activity",
-    ],
-  ];
-}
+const staticProfiles = [
+  [
+    "Focus",
+    "What I like building",
+    "I build tools for the moment you open an unfamiliar codebase and wonder where to start. I’m especially interested in how AI finds the right files.",
+    "My toolkit",
+    "#skills",
+  ],
+  [
+    "Education",
+    "IIIT Naya Raipur",
+    "I’m studying Data Science and Artificial Intelligence. I expect to finish my B.Tech in May 2028. My current CGPA is 8.67/10.",
+    "My journey",
+    "#journey",
+  ],
+];
 
 function LocalTime() {
   const [now, set] = useState(() => new Date());
@@ -127,8 +108,26 @@ function Horizon({ page }) {
     </div>
   );
 }
-export default function Personal({ activity = fallbackActivity }) {
-  const profiles = buildProfiles(activity);
+export default function Personal({ activity }) {
+  const profiles = [
+    ...staticProfiles,
+    [
+      "Activity",
+      "DeV-433 on GitHub",
+      "I made " +
+        activity.total +
+        " contributions across " +
+        activity.days.filter(([, count]) => count > 0).length +
+        " active days in the year through " +
+        new Date(activity.days.at(-1)[0]).toLocaleDateString("en-GB", {
+          dateStyle: "medium",
+          timeZone: "UTC",
+        }) +
+        ". Explore the calendar to see when I was coding.",
+      "My activity",
+      "#activity",
+    ],
+  ];
   const [page, select] = useState(0);
   const start = useRef(null);
   const tabs = useRef(null);
