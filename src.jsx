@@ -795,12 +795,16 @@ function App() {
     }
     const id = ++themeTransition.current;
     const root = document.documentElement;
+    root.dataset.themeDir = value === "dark" ? "down" : "up";
     const transition = document.startViewTransition(() => {
       root.dataset.themeSwap = "";
       flushSync(() => set(value));
     });
     transition.finished.finally(() => {
-      if (themeTransition.current === id) delete root.dataset.themeSwap;
+      if (themeTransition.current === id) {
+        delete root.dataset.themeSwap;
+        delete root.dataset.themeDir;
+      }
     });
   };
   useEffect(() => {

@@ -774,7 +774,7 @@ header.solid .rail {
   }
 }
 
-/* Snapshot both themes cleanly in lockstep via the View Transitions API. */
+/* Snapshot both themes in lockstep and sweep with a curved curtain echoing the intro. */
 html[data-theme-swap],
 html[data-theme-swap] *,
 html[data-theme-swap] *::before,
@@ -786,8 +786,37 @@ html[data-theme-swap] *::after {
 }
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 360ms;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation: none;
+  mix-blend-mode: normal;
+  overflow: clip;
+}
+html[data-theme-dir="down"]::view-transition-old(root),
+html[data-theme-dir="up"]::view-transition-new(root) {
+  z-index: 1;
+}
+html[data-theme-dir="down"]::view-transition-new(root) {
+  z-index: 2;
+  animation: theme-curtain-in 620ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+html[data-theme-dir="up"]::view-transition-old(root) {
+  z-index: 2;
+  animation: theme-curtain-out 620ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+@keyframes theme-curtain-in {
+  from {
+    clip-path: inset(0 0 100% 0 round 0 0 50% 50% / 0 0 14vh 14vh);
+  }
+  to {
+    clip-path: inset(0 0 -14vh 0 round 0 0 50% 50% / 0 0 14vh 14vh);
+  }
+}
+@keyframes theme-curtain-out {
+  from {
+    clip-path: inset(0 0 -14vh 0 round 0 0 50% 50% / 0 0 14vh 14vh);
+  }
+  to {
+    clip-path: inset(0 0 100% 0 round 0 0 50% 50% / 0 0 14vh 14vh);
+  }
 }
 
 /* Hide the system pointer on the main view while the spring follower is visible. */

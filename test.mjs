@@ -169,7 +169,9 @@ try {
   assert.equal(await p.locator(".cursor-ring[data-down]").count(), 0);
   await p.click(".theme");
   await p.waitForFunction(
-    () => !document.documentElement.hasAttribute("data-theme-swap"),
+    () =>
+      !document.documentElement.hasAttribute("data-theme-swap") &&
+      !document.documentElement.hasAttribute("data-theme-dir"),
   );
   await p.evaluate(() => document.fonts.ready);
   await p.waitForFunction(
