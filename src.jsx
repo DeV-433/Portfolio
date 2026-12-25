@@ -159,23 +159,26 @@ function Header({ night, toggle, recruiter }) {
   }, [recruiter]);
   useEffect(() => {
     document.documentElement.toggleAttribute("data-menu-open", open);
-    if (open) nav.current?.querySelector("a")?.focus();
-    return () => document.documentElement.removeAttribute("data-menu-open");
+    if (!open) return () => document.documentElement.removeAttribute("data-menu-open");
+    nav.current?.querySelector("a")?.focus();
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        set(false);
+        menu.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.documentElement.removeAttribute("data-menu-open");
+    };
   }, [open]);
   return (
-    <header
-      className={(stuck ? "solid" : "") + (open ? " open" : "")}
-      onKeyDown={(e) => {
-        if (open && e.key === "Escape") {
-          set(false);
-          menu.current.focus();
-        }
-      }}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) set(false);
-      }}
-    >
-      <div className="header-blur" aria-hidden="true">
+    <>
+      <div
+        className={"header-blur" + (stuck && !open ? " active" : "")}
+        aria-hidden="true"
+      >
         <i />
         <i />
         <i />
@@ -184,8 +187,18 @@ function Header({ night, toggle, recruiter }) {
         <i />
         <i />
       </div>
-      <a
-        className="logo"
+      <div
+        className={"menu-backdrop" + (open ? " open" : "")}
+        aria-hidden="true"
+      />
+      <header
+        className={(stuck ? "solid" : "") + (open ? " open" : "")}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) set(false);
+        }}
+      >
+        <a
+          className="logo"
         href="#home"
         aria-label="Home"
         onClick={() => set(false)}
@@ -229,7 +242,8 @@ function Header({ night, toggle, recruiter }) {
           <IconSwap active={open} first={<Menu />} second={<X />} />
         </button>
       </div>
-    </header>
+      </header>
+    </>
   );
 }
 function Hero({ activity }) {

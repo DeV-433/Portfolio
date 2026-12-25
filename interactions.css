@@ -938,34 +938,79 @@ html[data-theme-dir="up"]::view-transition-old(root) {
   }
 }
 
-/* Seven-step cumulative exponential progressive blur behind and gently below the fixed header. */
+/* Keep progressive blur and mobile menu frosting outside <header> so mobile browsers
+   never trap backdrop-filter inside a header stacking/transition context. */
 .header-blur {
   position: fixed;
   inset: 0 0 auto;
   height: 108px;
-  z-index: -2;
+  z-index: 9;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.32s ease;
+  visibility: hidden;
+  transition: visibility 0s linear 0.32s;
 }
-header.solid:not(.open) .header-blur {
-  opacity: 1;
+.header-blur.active {
+  visibility: visible;
+  transition: visibility 0s linear 0s;
 }
 .header-blur::after {
   content: "";
   position: absolute;
   inset: 0;
+  opacity: 0;
+  transition: opacity 0.3s ease;
   background: linear-gradient(
     to bottom,
-    color-mix(in srgb, var(--paper) 90%, transparent) 0%,
-    color-mix(in srgb, var(--paper) 68%, transparent) 42%,
-    color-mix(in srgb, var(--paper) 28%, transparent) 74%,
+    color-mix(in srgb, var(--paper) 88%, transparent) 0%,
+    color-mix(in srgb, var(--paper) 64%, transparent) 44%,
+    color-mix(in srgb, var(--paper) 22%, transparent) 74%,
     transparent 100%
   );
+}
+.header-blur.active::after {
+  opacity: 1;
 }
 .header-blur i {
   position: absolute;
   inset: 0;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.header-blur.active i {
+  opacity: 1;
+}
+.menu-backdrop {
+  display: none;
+}
+@media (max-width: 1020px) {
+  .menu-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 9;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        ellipse 85% 50% at 85% 12%,
+        color-mix(in srgb, var(--accent) 16%, transparent),
+        transparent 68%
+      ),
+      color-mix(in srgb, var(--paper) 68%, transparent);
+    backdrop-filter: blur(26px) saturate(1.5);
+    -webkit-backdrop-filter: blur(26px) saturate(1.5);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.32s cubic-bezier(0.4, 0, 0.2, 1),
+      visibility 0s linear 0.32s;
+  }
+  .menu-backdrop.open {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0s;
+  }
 }
 .header-blur i:nth-child(1) {
   backdrop-filter: blur(0.5px);

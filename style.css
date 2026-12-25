@@ -16,6 +16,7 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 88px;
+  -webkit-tap-highlight-color: transparent;
 }
 body {
   font:
@@ -49,6 +50,7 @@ button {
   color: inherit;
   text-decoration: none;
   cursor: pointer;
+  touch-action: manipulation;
   transition:
     transform 0.2s,
     background 0.2s,
@@ -124,7 +126,6 @@ header {
   z-index: 10;
   padding: 14px 5%;
   color: var(--ink);
-  transition: 0.3s;
   font-size: 15px;
   font-weight: 700;
 }
@@ -643,15 +644,7 @@ footer .email {
     justify-content: center;
     padding: 88px var(--pad) 36px;
     overflow-y: auto;
-    background:
-      radial-gradient(
-        ellipse 85% 50% at 85% 12%,
-        color-mix(in srgb, var(--accent) 14%, transparent),
-        transparent 68%
-      ),
-      color-mix(in srgb, var(--paper) 82%, transparent);
-    backdrop-filter: blur(0px) saturate(1);
-    -webkit-backdrop-filter: blur(0px) saturate(1);
+    background: transparent;
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -659,13 +652,9 @@ footer .email {
     transition:
       opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
       transform 0.32s cubic-bezier(0.4, 0, 0.2, 1),
-      backdrop-filter 0.32s cubic-bezier(0.4, 0, 0.2, 1),
-      -webkit-backdrop-filter 0.32s cubic-bezier(0.4, 0, 0.2, 1),
       visibility 0s linear 0.32s;
   }
   nav.open {
-    backdrop-filter: blur(28px) saturate(1.5);
-    -webkit-backdrop-filter: blur(28px) saturate(1.5);
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
@@ -673,8 +662,6 @@ footer .email {
     transition:
       opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
       transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-      backdrop-filter 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-      -webkit-backdrop-filter 0.42s cubic-bezier(0.22, 1, 0.36, 1),
       visibility 0s linear 0s;
   }
   html[data-menu-open] {
