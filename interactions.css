@@ -781,8 +781,49 @@ html[data-theme-swap] *::before,
 html[data-theme-swap] *::after {
   transition: none !important;
 }
+.theme {
+  view-transition-name: theme-track;
+}
+.theme:before {
+  view-transition-name: theme-knob;
+}
+.theme svg:first-child {
+  view-transition-name: theme-sun;
+}
+.theme svg:last-child {
+  view-transition-name: theme-moon;
+}
 ::view-transition {
   pointer-events: none;
+}
+::view-transition-group(theme-track) {
+  z-index: 3;
+}
+::view-transition-group(theme-knob) {
+  z-index: 4;
+  animation-duration: 500ms;
+  animation-timing-function: cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+::view-transition-group(theme-sun),
+::view-transition-group(theme-moon) {
+  z-index: 5;
+  animation-duration: 500ms;
+  animation-timing-function: cubic-bezier(0.25, 1, 0.36, 1);
+}
+::view-transition-old(theme-track),
+::view-transition-new(theme-track),
+::view-transition-old(theme-knob),
+::view-transition-new(theme-knob),
+::view-transition-old(theme-sun),
+::view-transition-new(theme-sun),
+::view-transition-old(theme-moon),
+::view-transition-new(theme-moon) {
+  animation-duration: 450ms;
+  animation-timing-function: cubic-bezier(0.25, 1, 0.36, 1);
+  mix-blend-mode: normal;
+}
+::view-transition-group(root) {
+  z-index: 1;
 }
 ::view-transition-old(root),
 ::view-transition-new(root) {
