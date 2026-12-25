@@ -28,24 +28,42 @@ export function Aurora() {
   );
 }
 
-// Hover.dev Slide Tabs, adapted for anchors and keyboard focus.
+// Hover.dev Slide Tabs, adapted for anchors, scroll-spy state and keyboard focus.
 export function SlideLinks({ active, labels, close }) {
+  const track = useRef(null);
   const [position, set] = useState({ left: 0, width: 0, opacity: 0 });
-  function show({ currentTarget: link }) {
+  function moveTo(link) {
+    if (!link) return set((p) => ({ ...p, opacity: 0 }));
     set({ left: link.offsetLeft, width: link.offsetWidth, opacity: 1 });
   }
-  const hide = () => set((p) => ({ ...p, opacity: 0 }));
+  const settle = () =>
+    moveTo(track.current?.querySelector('[aria-current="location"]'));
+  useEffect(() => {
+    settle();
+    const el = track.current;
+    if (!el) return;
+    const observer = new ResizeObserver(settle);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [active]);
   return (
-    <div className="slide-links" onMouseLeave={hide} onBlur={hide}>
+    <div
+      className="slide-links"
+      ref={track}
+      onMouseLeave={settle}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) settle();
+      }}
+    >
       {labels.map((label) => (
         <a
           href={"#" + label.toLowerCase()}
           key={label}
           aria-current={active === label.toLowerCase() ? "location" : undefined}
-          onFocus={show}
-          onMouseEnter={show}
+          onFocus={(e) => moveTo(e.currentTarget)}
+          onMouseEnter={(e) => moveTo(e.currentTarget)}
           onClick={() => {
-            hide();
+            moveTo(null);
             close();
           }}
         >
