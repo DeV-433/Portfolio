@@ -974,55 +974,177 @@ html[data-theme-dir="up"]::view-transition-old(root) {
   }
 }
 
-/* Custom desktop-only scrollbar echoing the site's recessed teal/mint language. */
-html {
-  --sb-paper: #f9fcfc;
-  --sb-surface: #edf5f5;
-  --sb-line: #cededf;
-  --sb-accent: #006d69;
-  --sb-thumb: color-mix(in srgb, var(--sb-accent) 32%, var(--sb-line));
-  --sb-thumb-hover: color-mix(in srgb, var(--sb-accent) 78%, transparent);
+/* Progressive blur behind and just below the sticky header when scrolled. */
+.header-blur {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 132px;
+  z-index: -2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.28s ease;
 }
-html[data-theme="dark"] {
-  --sb-paper: #06090c;
-  --sb-surface: #0c1319;
-  --sb-line: #24353c;
-  --sb-accent: #75e5ca;
-  --sb-thumb: color-mix(in srgb, var(--sb-accent) 30%, var(--sb-line));
-  --sb-thumb-hover: color-mix(in srgb, var(--sb-accent) 80%, transparent);
+header.solid:not(.open) .header-blur {
+  opacity: 1;
 }
-@media (min-width: 721px) and (pointer: fine) {
-  ::-webkit-scrollbar {
-    width: 11px;
-    height: 11px;
+.header-blur::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--paper) 88%, transparent) 0%,
+    color-mix(in srgb, var(--paper) 58%, transparent) 55%,
+    transparent 100%
+  );
+}
+.header-blur i {
+  position: absolute;
+  inset: 0;
+  will-change: backdrop-filter;
+}
+.header-blur i:nth-child(1) {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 44%, transparent 66%);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 44%,
+    transparent 66%
+  );
+}
+.header-blur i:nth-child(2) {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 34%,
+    #000 52%,
+    #000 66%,
+    transparent 82%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 34%,
+    #000 52%,
+    #000 66%,
+    transparent 82%
+  );
+}
+.header-blur i:nth-child(3) {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 56%,
+    #000 72%,
+    transparent 92%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 56%,
+    #000 72%,
+    transparent 92%
+  );
+}
+.header-blur i:nth-child(4) {
+  backdrop-filter: blur(1.5px);
+  -webkit-backdrop-filter: blur(1.5px);
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 74%,
+    #000 88%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 74%,
+    #000 88%,
+    transparent 100%
+  );
+}
+@media (max-width: 720px) {
+  .header-blur {
+    height: 108px;
   }
-  ::-webkit-scrollbar-button {
+  .header-blur i:nth-child(1) {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .header-blur i:nth-child(4) {
     display: none;
   }
-  ::-webkit-scrollbar-track {
-    background: var(--sb-surface);
-    border-left: 1px solid var(--sb-line);
+}
+
+/* Custom desktop-only overlay scrollbar: appears near right edge and expands when selected. */
+@media (min-width: 721px) and (pointer: fine) {
+  html {
+    scrollbar-width: none;
   }
-  ::-webkit-scrollbar-thumb {
-    background: var(--sb-thumb);
-    background-clip: content-box;
-    border: 2.5px solid transparent;
-    border-radius: 99px;
+  html::-webkit-scrollbar {
+    display: none;
   }
-  ::-webkit-scrollbar-thumb:hover {
-    background: var(--sb-thumb-hover);
-    background-clip: content-box;
-  }
-  ::-webkit-scrollbar-thumb:active {
-    background: var(--sb-accent);
-    background-clip: content-box;
-  }
-  @supports not selector(::-webkit-scrollbar) {
-    html {
-      scrollbar-width: thin;
-      scrollbar-color: var(--sb-thumb) var(--sb-surface);
-    }
-  }
+}
+.custom-scrollbar {
+  position: fixed;
+  top: 10px;
+  right: 4px;
+  bottom: 10px;
+  width: 22px;
+  z-index: 30;
+  opacity: 0;
+  pointer-events: auto;
+  touch-action: none;
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: 99px;
+}
+.custom-scrollbar[data-visible] {
+  opacity: 1;
+}
+.custom-scrollbar::before {
+  content: "";
+  position: absolute;
+  inset: 0 2px 0 auto;
+  width: 14px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  box-shadow: var(--pressed);
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.custom-scrollbar:hover::before,
+.custom-scrollbar[data-dragging]::before {
+  opacity: 1;
+}
+.custom-scrollbar-thumb {
+  position: absolute;
+  top: 0;
+  right: 4px;
+  width: 6px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--accent) 42%, var(--line));
+  box-shadow: 0 1px 4px #0002;
+  will-change: transform, width;
+  transition:
+    width 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    right 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+.custom-scrollbar:hover .custom-scrollbar-thumb {
+  width: 10px;
+  right: 4px;
+  background: color-mix(in srgb, var(--accent) 82%, transparent);
+}
+.custom-scrollbar[data-dragging] .custom-scrollbar-thumb {
+  width: 14px;
+  right: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+html[data-scrollbar-drag] .cursor-ring {
+  opacity: 0 !important;
 }
 
 /* Aspect-ratio tuning across portrait tablets, landscape phones, ultrawide and compact phones. */

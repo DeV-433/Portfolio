@@ -227,3 +227,133 @@ export function CursorFollower() {
     />
   );
 }
+
+// Desktop-only overlay scrollbar: reveals near the right edge and expands while hovered/dragged.
+export function Scrollbar() {
+  const rail = useRef(null);
+  const thumb = useRef(null);
+  useEffect(() => {
+    const el = rail.current;
+    const bar = thumb.current;
+    if (!el || !bar) return;
+    let frame = 0;
+    let maxScroll = 0;
+    let trackHeight = 0;
+    let thumbHeight = 0;
+    let dragging = false;
+    let dragOffset = 0;
+    let near = false;
+    let scrollTimer = 0;
+    let scrolling = false;
+
+    function syncVisibility() {
+      el.toggleAttribute("data-visible", maxScroll > 4 && (near || scrolling || dragging));
+      el.toggleAttribute("data-dragging", dragging);
+      document.documentElement.toggleAttribute("data-scrollbar-drag", dragging);
+    }
+    function position() {
+      frame = 0;
+      const y = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+      const travel = Math.max(0, trackHeight - thumbHeight);
+      bar.style.transform = `translate3d(0, ${y * travel}px, 0)`;
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(position);
+    }
+    function measure() {
+      const vh = window.innerHeight;
+      const sh = document.documentElement.scrollHeight;
+      maxScroll = Math.max(0, sh - vh);
+      trackHeight = el.clientHeight;
+      thumbHeight =
+        maxScroll > 4 ? Math.max(40, Math.round((vh / sh) * trackHeight)) : 0;
+      bar.style.height = thumbHeight + "px";
+      syncVisibility();
+      schedule();
+    }
+    function onPointerMove(e) {
+      if (dragging) {
+        const rect = el.getBoundingClientRect();
+        const travel = Math.max(1, trackHeight - thumbHeight);
+        const top = Math.min(travel, Math.max(0, e.clientY - rect.top - dragOffset));
+        window.scrollTo({ top: (top / travel) * maxScroll, behavior: "instant" });
+        return;
+      }
+      const close = e.clientX >= window.innerWidth - 52;
+      if (close !== near) {
+        near = close;
+        syncVisibility();
+      }
+    }
+    function onScroll() {
+      scrolling = true;
+      syncVisibility();
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => {
+        scrolling = false;
+        syncVisibility();
+      }, 750);
+      schedule();
+    }
+    function onLeave() {
+      if (dragging) return;
+      near = false;
+      syncVisibility();
+    }
+    function onPointerDown(e) {
+      if (e.button !== 0 || maxScroll <= 4) return;
+      e.preventDefault();
+      dragging = true;
+      el.setPointerCapture(e.pointerId);
+      const barRect = bar.getBoundingClientRect();
+      if (e.target === bar) {
+        dragOffset = e.clientY - barRect.top;
+      } else {
+        dragOffset = thumbHeight / 2;
+        const rect = el.getBoundingClientRect();
+        const travel = Math.max(1, trackHeight - thumbHeight);
+        const top = Math.min(travel, Math.max(0, e.clientY - rect.top - dragOffset));
+        window.scrollTo({ top: (top / travel) * maxScroll, behavior: "instant" });
+      }
+      syncVisibility();
+    }
+    function onPointerUp(e) {
+      if (!dragging) return;
+      dragging = false;
+      el.releasePointerCapture?.(e.pointerId);
+      near = e.clientX >= window.innerWidth - 52;
+      syncVisibility();
+    }
+
+    const sizes = new ResizeObserver(measure);
+    sizes.observe(document.body);
+    measure();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", measure, { passive: true });
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onLeave);
+    window.addEventListener("blur", onLeave);
+    el.addEventListener("pointerdown", onPointerDown);
+    el.addEventListener("pointerup", onPointerUp);
+    el.addEventListener("pointercancel", onPointerUp);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(scrollTimer);
+      document.documentElement.removeAttribute("data-scrollbar-drag");
+      sizes.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("pointermove", onPointerMove);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
+      window.removeEventListener("blur", onLeave);
+      el.removeEventListener("pointerdown", onPointerDown);
+      el.removeEventListener("pointerup", onPointerUp);
+      el.removeEventListener("pointercancel", onPointerUp);
+    };
+  }, []);
+  return (
+    <div className="custom-scrollbar" ref={rail} aria-hidden="true">
+      <div className="custom-scrollbar-thumb" ref={thumb} />
+    </div>
+  );
+}

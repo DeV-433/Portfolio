@@ -129,7 +129,7 @@ header {
   font-weight: 700;
 }
 header.solid {
-  background: var(--paper);
+  background: transparent;
 }
 nav {
   gap: clamp(18px, 2.3vw, 40px);

@@ -35,6 +35,7 @@ import fallbackActivity from "./activity.json";
 
 import {
   CursorFollower,
+  Scrollbar,
   Aurora,
   SlideLinks,
   IconSwap,
@@ -166,7 +167,7 @@ function Header({ night, toggle, recruiter }) {
   }, [open]);
   return (
     <header
-      className={stuck || open ? "solid" : ""}
+      className={(stuck ? "solid" : "") + (open ? " open" : "")}
       onKeyDown={(e) => {
         if (open && e.key === "Escape") {
           set(false);
@@ -177,6 +178,12 @@ function Header({ night, toggle, recruiter }) {
         if (!e.currentTarget.contains(e.relatedTarget)) set(false);
       }}
     >
+      <div className="header-blur" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <i />
+      </div>
       <a
         className="logo"
         href="#home"
@@ -791,9 +798,21 @@ function useCustomCursor() {
   }, []);
   return enabled;
 }
+function useFinePointer() {
+  const query = "(min-width: 721px) and (pointer: fine)";
+  const [fine, setFine] = useState(() => matchMedia(query).matches);
+  useEffect(() => {
+    const media = matchMedia(query);
+    const update = () => setFine(media.matches);
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  return fine;
+}
 function App() {
   const [welcome, setWelcome] = useState(firstLanding);
   const customCursor = useCustomCursor();
+  const finePointer = useFinePointer();
   const [liveActivity, setActivity] = useState(fallbackActivity);
   const [hash, route] = useState(location.hash);
   const recruiter = hash === "#recruiter";
@@ -835,9 +854,6 @@ function App() {
     return () => controller.abort();
   }, []);
   useEffect(() => {
-    document.documentElement.dataset.theme = night ? "dark" : "light";
-  }, [night]);
-  useEffect(() => {
     const change = () => route(location.hash);
     window.addEventListener("hashchange", change);
     return () => window.removeEventListener("hashchange", change);
@@ -858,6 +874,7 @@ function App() {
     <MotionConfig reducedMotion="user">
       {welcome && <Welcome finish={setWelcome} />}
       <main inert={welcome} className={night ? "dark" : ""}>
+        {!welcome && finePointer && <Scrollbar />}
         <Header {...{ night, toggle, recruiter }} />
         {recruiter ? (
           <Recruiter activity={liveActivity} />
