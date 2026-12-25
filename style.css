@@ -634,19 +634,43 @@ footer .email {
     display: flex;
   }
   nav {
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    width: 100%;
-    padding: 16px 6% 26px;
-    background: var(--paper);
-    border-radius: 0 0 24px 24px;
-    box-shadow: 0 14px 20px var(--lo);
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    padding: 88px var(--pad) 36px;
+    overflow-y: auto;
+    background:
+      radial-gradient(
+        ellipse 85% 50% at 85% 12%,
+        color-mix(in srgb, var(--accent) 13%, transparent),
+        transparent 68%
+      ),
+      var(--paper);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate3d(0, -14px, 0);
+    transition:
+      opacity 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+      transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+      visibility 0s linear 0.3s;
   }
   nav.open {
-    display: block;
-    animation: enter 0.25s;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0);
+    transition:
+      opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0s;
+  }
+  html[data-menu-open] {
+    overflow: hidden;
   }
   .notebook p,
   .card p {

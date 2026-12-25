@@ -160,7 +160,9 @@ function Header({ night, toggle, recruiter }) {
     };
   }, [recruiter]);
   useEffect(() => {
-    if (open) nav.current?.querySelector("a").focus();
+    document.documentElement.toggleAttribute("data-menu-open", open);
+    if (open) nav.current?.querySelector("a")?.focus();
+    return () => document.documentElement.removeAttribute("data-menu-open");
   }, [open]);
   return (
     <header
