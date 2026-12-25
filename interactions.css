@@ -387,8 +387,7 @@ footer .email {
   color: var(--muted);
   font-weight: 700;
 }
-.bio-tabs button[aria-selected="true"],
-.bio-tabs button:hover {
+.bio-tabs button[aria-selected="true"] {
   color: var(--accent);
 }
 .bio-window {
@@ -621,104 +620,56 @@ header .mode {
     border-color 0.32s;
 }
 .notebook > button svg,
-.clock svg {
-  transition: translate 0.25s ease-out;
+.clock svg,
+.readout button svg {
+  transition:
+    translate 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    rotate 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
-@media (hover: hover) {
-  .app
-    :is(
-      .keys button,
-      .readout button,
-      .base a,
-      .identity a,
-      .tools .mode,
-      .tools .menu,
-      .ghost,
-      .source,
-      .email button,
-      .profile .links a,
-      .profile .actions > a:last-child,
-      .trail button
-    ):hover {
-    color: var(--accent);
-  }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .app
     :is(
       .tools .mode,
-      .tools .menu,
-      .ghost,
-      .base a,
-      .identity a,
-      .email button,
-      .profile .links a,
-      .profile .actions > a:last-child
-    ):hover {
-    border-color: #006d6952;
-    border-color: color-mix(in srgb, var(--accent) 32%, transparent);
-    box-shadow:
-      -3px -3px 8px var(--hi),
-      4px 5px 11px var(--lo),
-      inset 0 0 0 transparent,
-      inset 0 0 0 transparent;
-  }
-  .app .tools .theme:hover {
-    border-color: #006d6952;
-    border-color: color-mix(in srgb, var(--accent) 32%, transparent);
-  }
-  .app.dark
-    :is(
-      .tools .mode,
-      .tools .menu,
       .tools .theme,
+      .btn,
       .ghost,
-      .base a,
-      .identity a,
-      .email button,
+      .keys button,
+      .tabs button,
+      .steps button,
+      .bio-tabs button,
+      .notebook > button,
+      .source,
+      .clock,
       .profile .links a,
       .profile .actions > a:last-child
     ):hover {
-    border-color: #75e5ca52;
-    border-color: color-mix(in srgb, var(--accent) 32%, transparent);
+    scale: 1.04;
+    transition-duration: 0.26s;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .app .btn:not(.ghost):hover {
-    background: var(--accent);
-    box-shadow:
-      0 8px 18px var(--lo),
-      0 3px 6px var(--lo),
-      inset 0 1px 2px #ffffff40,
-      inset 0 -2px 3px #0002;
+  .app
+    :is(
+      .tools .menu,
+      .base a,
+      .identity a,
+      .email button,
+      .readout button
+    ):hover {
+    scale: 1.08;
+    transition-duration: 0.26s;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .app.dark .btn:not(.ghost):hover {
-    background: var(--accent);
-    color: #06211e;
-  }
-  .app .bio-tabs button:not([aria-selected="true"]):hover {
-    background: rgba(249, 252, 252, 0.45);
-    background: color-mix(in srgb, var(--paper) 45%, transparent);
-  }
-  .app.dark .bio-tabs button:not([aria-selected="true"]):hover {
-    background: rgba(6, 9, 12, 0.45);
-    background: color-mix(in srgb, var(--paper) 45%, transparent);
-  }
-  .app :is(.tabs button, .steps button):not([aria-pressed="true"]):hover {
-    color: var(--highlight);
-    background: #193b4f;
-  }
-  .app :is(.tabs button, .steps button)[aria-pressed="true"]:hover {
-    filter: brightness(1.06);
-  }
-  .app :is(.notebook > button, .clock):hover {
-    color: var(--highlight);
+  .app .trail button:hover svg {
+    scale: 1.08;
   }
   .app .notebook > button:hover svg {
     translate: 2px 0;
   }
-  .app .trail button:not([aria-pressed="true"]):hover svg {
-    color: var(--accent);
-    border-color: var(--accent);
+  .app .clock:hover svg {
+    rotate: 18deg;
   }
-  .app .trail button[aria-pressed="true"]:hover svg {
-    filter: brightness(1.06);
+  .app .readout button:hover svg {
+    rotate: 35deg;
   }
 }
 .app

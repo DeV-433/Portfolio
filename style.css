@@ -253,7 +253,6 @@ html[data-menu-open] .status i::after {
 .socials a {
   height: 40px;
 }
-.socials a:hover,
 .foot a:hover {
   color: var(--accent);
 }
@@ -906,10 +905,6 @@ footer .email {
 }
 .dark .heatmap i {
   box-shadow: inset 0 0 0 1px #0104090d;
-}
-.keys button:hover,
-.readout button:hover {
-  border-color: var(--accent);
 }
 #home,
 footer {
