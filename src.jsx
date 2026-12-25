@@ -183,9 +183,6 @@ function Header({ night, toggle, recruiter }) {
         <i />
         <i />
         <i />
-        <i />
-        <i />
-        <i />
       </div>
       <div
         className={"menu-backdrop" + (open ? " open" : "")}

@@ -938,8 +938,8 @@ html[data-theme-dir="up"]::view-transition-old(root) {
   }
 }
 
-/* Keep progressive blur and mobile menu frosting outside <header> so mobile browsers
-   never trap backdrop-filter inside a header stacking/transition context. */
+/* Pure optical progressive blur (4 cropped cumulative layers, no white wash).
+   Kept outside <header> so mobile browsers never trap backdrop-filter. */
 .header-blur {
   position: fixed;
   inset: 0 0 auto;
@@ -947,34 +947,17 @@ html[data-theme-dir="up"]::view-transition-old(root) {
   z-index: 9;
   pointer-events: none;
   visibility: hidden;
-  transition: visibility 0s linear 0.32s;
+  transition: visibility 0s linear 0.3s;
 }
 .header-blur.active {
   visibility: visible;
   transition: visibility 0s linear 0s;
 }
-.header-blur::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--paper) 88%, transparent) 0%,
-    color-mix(in srgb, var(--paper) 64%, transparent) 44%,
-    color-mix(in srgb, var(--paper) 22%, transparent) 74%,
-    transparent 100%
-  );
-}
-.header-blur.active::after {
-  opacity: 1;
-}
 .header-blur i {
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.28s ease;
 }
 .header-blur.active i {
   opacity: 1;
@@ -992,12 +975,12 @@ html[data-theme-dir="up"]::view-transition-old(root) {
     background:
       radial-gradient(
         ellipse 85% 50% at 85% 12%,
-        color-mix(in srgb, var(--accent) 16%, transparent),
+        color-mix(in srgb, var(--accent) 14%, transparent),
         transparent 68%
       ),
-      color-mix(in srgb, var(--paper) 68%, transparent);
-    -webkit-backdrop-filter: blur(26px) saturate(1.5);
-    backdrop-filter: blur(26px) saturate(1.5);
+      color-mix(in srgb, var(--paper) 64%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(1.35);
+    backdrop-filter: blur(20px) saturate(1.35);
     opacity: 0;
     visibility: hidden;
     transition:
@@ -1013,46 +996,32 @@ html[data-theme-dir="up"]::view-transition-old(root) {
   }
 }
 .header-blur i:nth-child(1) {
-  -webkit-backdrop-filter: blur(0.5px);
-  backdrop-filter: blur(0.5px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0% 84%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0% 84%, transparent 100%);
-}
-.header-blur i:nth-child(2) {
+  height: 100%;
   -webkit-backdrop-filter: blur(1px);
   backdrop-filter: blur(1px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0% 72%, transparent 94%);
-  mask-image: linear-gradient(to bottom, #000 0% 72%, transparent 94%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0% 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0% 72%, transparent 100%);
+}
+.header-blur i:nth-child(2) {
+  height: 82%;
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0% 58%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0% 58%, transparent 100%);
 }
 .header-blur i:nth-child(3) {
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0% 60%, transparent 84%);
-  mask-image: linear-gradient(to bottom, #000 0% 60%, transparent 84%);
-}
-.header-blur i:nth-child(4) {
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0% 48%, transparent 72%);
-  mask-image: linear-gradient(to bottom, #000 0% 48%, transparent 72%);
-}
-.header-blur i:nth-child(5) {
+  height: 64%;
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0% 36%, transparent 60%);
-  mask-image: linear-gradient(to bottom, #000 0% 36%, transparent 60%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0% 42%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0% 42%, transparent 100%);
 }
-.header-blur i:nth-child(6) {
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0% 24%, transparent 48%);
-  mask-image: linear-gradient(to bottom, #000 0% 24%, transparent 48%);
-}
-.header-blur i:nth-child(7) {
-  -webkit-backdrop-filter: blur(24px);
-  backdrop-filter: blur(24px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0% 10%, transparent 36%);
-  mask-image: linear-gradient(to bottom, #000 0% 10%, transparent 36%);
+.header-blur i:nth-child(4) {
+  height: 46%;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0% 24%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0% 24%, transparent 100%);
 }
 @media (max-width: 720px) {
   #skills .columns > div:first-child {
@@ -1061,8 +1030,10 @@ html[data-theme-dir="up"]::view-transition-old(root) {
   .header-blur {
     height: 92px;
   }
-  .header-blur i:nth-child(7) {
-    display: none;
+  .header-blur i:nth-child(4) {
+    height: 52%;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
   }
 }
 
