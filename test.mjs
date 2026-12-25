@@ -1,6 +1,8 @@
 import { preview } from "vite";
 import { chromium } from "playwright";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
+const storedActivity = JSON.parse(readFileSync("./activity.json", "utf8"));
 const server = await preview({ preview: { host: "127.0.0.1", port: 4201 } });
 try {
   const b = await chromium.launch({
@@ -8,6 +10,9 @@ try {
   });
   const p = await b.newPage({ reducedMotion: "reduce" });
   p.setDefaultTimeout(4000);
+  await p.route("**/api/activity", (route) =>
+    route.fulfill({ json: storedActivity }),
+  );
   p.on("pageerror", (e) => {
     console.error(e);
     process.exitCode = 1;
@@ -280,6 +285,23 @@ try {
   await p.goto(server.resolvedUrls.local[0] + "?legacy=1#stack");
   await p.waitForSelector("#skills");
   assert.equal(new URL(p.url()).hash, "#skills");
+  const updatedActivity = {
+    total: storedActivity.total + 3,
+    days: storedActivity.days.map((d, i) =>
+      i === storedActivity.days.length - 1 ? [d[0], d[1] + 3, 2] : d,
+    ),
+  };
+  await p.route("**/api/activity", (route) =>
+    route.fulfill({ json: updatedActivity }),
+  );
+  await p.goto(server.resolvedUrls.local[0] + "#activity");
+  await p.waitForFunction(
+    (expected) =>
+      document
+        .querySelector(".calendar .line:last-child span")
+        ?.textContent.startsWith(expected + " "),
+    updatedActivity.total,
+  );
   await b.close();
 } finally {
   await server.close();

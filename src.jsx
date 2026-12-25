@@ -30,7 +30,7 @@ import { siGithub, siX } from "simple-icons";
 import { MotionConfig } from "motion/react";
 import Personal from "./Personal";
 import Work, { demo, source } from "./Work";
-import activity from "./activity.json";
+import fallbackActivity from "./activity.json";
 
 import {
   CursorFollower,
@@ -225,7 +225,7 @@ function Header({ night, toggle, recruiter }) {
     </header>
   );
 }
-function Hero() {
+function Hero({ activity }) {
   return (
     <section id="home">
       <Aurora />
@@ -253,7 +253,7 @@ function Hero() {
           </a>
         </div>
       </div>
-      <Personal />
+      <Personal activity={activity} />
       <div className="base">
         <Socials />
       </div>
@@ -488,7 +488,6 @@ function Journey() {
     </section>
   );
 }
-const { days, total } = activity;
 const formatDate = (date) =>
   new Date(date + "T00:00:00Z").toLocaleDateString("en-GB", {
     timeZone: "UTC",
@@ -496,8 +495,20 @@ const formatDate = (date) =>
     month: "short",
     year: "numeric",
   });
-function Calendar() {
-  const [day, select] = useState(null);
+function isValidActivity(data) {
+  return (
+    data &&
+    typeof data.total === "number" &&
+    Array.isArray(data.days) &&
+    data.days.length >= 365 &&
+    Array.isArray(data.days.at(-1))
+  );
+}
+function Calendar({ activity }) {
+  const { days, total } = activity;
+  const [selectedDate, selectDate] = useState(null);
+  const day = selectedDate ? days.find((d) => d[0] === selectedDate) : null;
+  const select = (entry) => selectDate(entry ? entry[0] : null);
   const weeks = Math.ceil(days.length / 7);
   const caption = day
     ? day[1] +
@@ -575,12 +586,12 @@ function Calendar() {
     </div>
   );
 }
-function Activity() {
+function Activity({ activity }) {
   return (
     <section className="block" id="activity">
       <div className="label">05　/　Activity</div>
       <h2>A year in code</h2>
-      <Calendar />
+      <Calendar activity={activity} />
     </section>
   );
 }
@@ -631,7 +642,7 @@ function Contact() {
     </footer>
   );
 }
-function Recruiter() {
+function Recruiter({ activity }) {
   return (
     <article className="profile">
       <div className="line identity">
@@ -699,7 +710,7 @@ function Recruiter() {
           ))}
         </section>
       </div>
-      <Calendar />
+      <Calendar activity={activity} />
     </article>
   );
 }
@@ -765,6 +776,7 @@ function observeReveals() {
 
 function App() {
   const [welcome, setWelcome] = useState(firstLanding);
+  const [liveActivity, setActivity] = useState(fallbackActivity);
   const [hash, route] = useState(location.hash);
   const recruiter = hash === "#recruiter";
   const [theme, set] = useState(() => localStorage.getItem("valley-theme"));
@@ -774,6 +786,16 @@ function App() {
     localStorage.setItem("valley-theme", value);
     set(value);
   };
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/activity", { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (isValidActivity(data)) setActivity(data);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
   useEffect(() => {
     const change = () => route(location.hash);
     window.addEventListener("hashchange", change);
@@ -797,16 +819,16 @@ function App() {
       <main inert={welcome} className={night ? "dark" : ""}>
         <Header {...{ night, toggle, recruiter }} />
         {recruiter ? (
-          <Recruiter />
+          <Recruiter activity={liveActivity} />
         ) : (
           <>
             {!welcome && <CursorFollower />}
-            <Hero />
+            <Hero activity={liveActivity} />
             <About />
             <Skills />
             <Work night={night} />
             <Journey />
-            <Activity />
+            <Activity activity={liveActivity} />
             <Contact />
           </>
         )}

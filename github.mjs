@@ -1,6 +1,9 @@
-// Refresh on build. Keep the last verified calendar when offline or rate limited.
+// Refresh on build and serve live via /api/activity. Keep the last verified calendar when offline or rate limited.
 import { writeFile } from "node:fs/promises";
-try {
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+export async function fetchActivity() {
   const res = await fetch("https://github.com/users/DeV-433/contributions", {
     signal: AbortSignal.timeout(8000),
   });
@@ -25,8 +28,18 @@ try {
     .sort(([a], [b]) => a.localeCompare(b));
   if (days.length < 365 || days.reduce((a, d) => a + d[1], 0) !== total)
     throw Error("Incomplete calendar");
-  await writeFile("activity.json", JSON.stringify({ total, days }));
-  console.log(days.at(-1)[0], total);
-} catch (err) {
-  console.warn("Using stored GitHub activity.", err.message);
+  return { total, days };
+}
+
+if (
+  process.argv[1] &&
+  fileURLToPath(import.meta.url) === resolve(process.argv[1])
+) {
+  try {
+    const data = await fetchActivity();
+    await writeFile("activity.json", JSON.stringify(data));
+    console.log(data.days.at(-1)[0], data.total);
+  } catch (err) {
+    console.warn("Using stored GitHub activity.", err.message);
+  }
 }
