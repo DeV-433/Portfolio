@@ -860,6 +860,140 @@ html[data-theme-dir="up"]::view-transition-old(root) {
   }
 }
 
+/* Custom desktop-only scrollbar echoing the site's recessed teal/mint language. */
+html {
+  --sb-paper: #f9fcfc;
+  --sb-surface: #edf5f5;
+  --sb-line: #cededf;
+  --sb-accent: #006d69;
+  --sb-thumb: color-mix(in srgb, var(--sb-accent) 32%, var(--sb-line));
+  --sb-thumb-hover: color-mix(in srgb, var(--sb-accent) 78%, transparent);
+}
+html[data-theme="dark"] {
+  --sb-paper: #06090c;
+  --sb-surface: #0c1319;
+  --sb-line: #24353c;
+  --sb-accent: #75e5ca;
+  --sb-thumb: color-mix(in srgb, var(--sb-accent) 30%, var(--sb-line));
+  --sb-thumb-hover: color-mix(in srgb, var(--sb-accent) 80%, transparent);
+}
+@media (min-width: 721px) and (pointer: fine) {
+  ::-webkit-scrollbar {
+    width: 11px;
+    height: 11px;
+  }
+  ::-webkit-scrollbar-button {
+    display: none;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--sb-surface);
+    border-left: 1px solid var(--sb-line);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--sb-thumb);
+    background-clip: content-box;
+    border: 2.5px solid transparent;
+    border-radius: 99px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--sb-thumb-hover);
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:active {
+    background: var(--sb-accent);
+    background-clip: content-box;
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    html {
+      scrollbar-width: thin;
+      scrollbar-color: var(--sb-thumb) var(--sb-surface);
+    }
+  }
+}
+
+/* Aspect-ratio tuning across portrait tablets, landscape phones, ultrawide and compact phones. */
+@media (min-width: 721px) and (max-aspect-ratio: 1/1) {
+  #home {
+    padding: 84px var(--pad) 24px;
+    gap: 24px;
+  }
+  #home .horizon > svg {
+    max-height: 150px;
+  }
+}
+@media (min-width: 721px) and (max-height: 520px) {
+  #home {
+    height: auto;
+    min-height: 100svh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 18px 32px;
+    padding: 84px var(--pad) 24px;
+  }
+  #home .intro,
+  #home .personal,
+  #home .base {
+    position: relative;
+    inset: auto;
+    translate: none;
+    width: auto;
+  }
+  #home .intro h1 {
+    font-size: clamp(44px, 11svh, 76px);
+  }
+  #home .intro p {
+    font-size: 16px;
+  }
+  #home .actions {
+    margin-top: 16px;
+  }
+  #home .horizon > svg {
+    max-height: 92px;
+  }
+  #home .bio-tabs {
+    margin-top: 12px;
+  }
+  #home .bio-track p {
+    margin: 10px 0 14px;
+    font-size: 14px;
+  }
+  #home .base {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1700px) {
+  header,
+  footer#contact {
+    padding-inline: max(5%, (100vw - 1560px) / 2);
+  }
+  .base {
+    left: max(5%, (100vw - 1560px) / 2);
+    right: max(5%, (100vw - 1560px) / 2);
+  }
+}
+@media (max-width: 880px) {
+  .foot .status {
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 720px) {
+  .heatmap,
+  .months {
+    gap: 2px;
+  }
+}
+@media (max-width: 420px) {
+  .heatmap,
+  .months {
+    gap: 1.5px;
+  }
+  .months {
+    font-size: 9px;
+    letter-spacing: -0.02em;
+  }
+}
+
 /* Hide the system pointer on the main view while the spring follower is visible. */
 html[data-custom-cursor],
 html[data-custom-cursor] * {

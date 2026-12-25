@@ -818,6 +818,9 @@ function App() {
     return () => controller.abort();
   }, []);
   useEffect(() => {
+    document.documentElement.dataset.theme = night ? "dark" : "light";
+  }, [night]);
+  useEffect(() => {
     const change = () => route(location.hash);
     window.addEventListener("hashchange", change);
     return () => window.removeEventListener("hashchange", change);

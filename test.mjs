@@ -32,14 +32,28 @@ try {
     [1024, 768],
   ]) {
     await p.setViewportSize({ width, height });
-    assert.equal(await p.evaluate(() => document.body.scrollWidth), width);
+    assert.equal(
+      await p.evaluate(
+        () =>
+          document.documentElement.scrollWidth <=
+          document.documentElement.clientWidth,
+      ),
+      true,
+    );
     const switchBounds = await p.locator(".mode").boundingBox();
     await p.click(".mode");
     await p.waitForSelector(".profile");
     assert.equal(await p.locator(".cursor-ring").count(), 0);
     if (width === 1366)
       assert.equal(await p.evaluate(() => document.body.scrollHeight), height);
-    assert.equal(await p.evaluate(() => document.body.scrollWidth), width);
+    assert.equal(
+      await p.evaluate(
+        () =>
+          document.documentElement.scrollWidth <=
+          document.documentElement.clientWidth,
+      ),
+      true,
+    );
     assert.deepEqual(await p.locator(".mode").boundingBox(), switchBounds);
     await p.click(".mode");
     await p.waitForSelector("#home");
