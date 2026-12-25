@@ -132,10 +132,7 @@ try {
     "Devanshu",
     "Verma",
   ]);
-  assert.equal(
-    await p.locator(".rail").evaluate((el) => el.clientWidth === innerWidth),
-    true,
-  );
+  assert.equal(await p.locator(".rail").count(), 0);
   await p.waitForSelector(".welcome", { state: "detached" });
   assert.equal(
     await p.evaluate(() =>
@@ -251,13 +248,6 @@ try {
   }
   await p.evaluate(() =>
     scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
-  );
-  await p.waitForFunction(
-    () =>
-      Math.abs(
-        document.querySelector(".rail span").getBoundingClientRect().right -
-          innerWidth,
-      ) < 1,
   );
   await p.waitForSelector('#about h2[data-reveal="done"]');
   await p.evaluate(() =>

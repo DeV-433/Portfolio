@@ -102,12 +102,10 @@ function Theme({ night, toggle }) {
 function Header({ night, toggle, recruiter }) {
   const [open, set] = useState(false);
   const [stuck, stick] = useState(false);
-  const rail = useRef(null),
-    nav = useRef(null),
+  const nav = useRef(null),
     menu = useRef(null);
   const [active, setActive] = useState("");
   useEffect(() => {
-    const track = rail.current;
     const targets = recruiter
       ? []
       : sections.map((label) => document.getElementById(label.toLowerCase()));
@@ -122,7 +120,6 @@ function Header({ night, toggle, recruiter }) {
       frame = 0;
       const y = Math.max(0, window.scrollY);
       const progress = Math.min(y / limit, 1);
-      track.style.setProperty("--progress", progress);
       if (solid !== y > 60) {
         solid = y > 60;
         stick(solid);
@@ -183,6 +180,9 @@ function Header({ night, toggle, recruiter }) {
         <i />
         <i />
         <i />
+        <i />
+        <i />
+        <i />
       </div>
       <a
         className="logo"
@@ -228,9 +228,6 @@ function Header({ night, toggle, recruiter }) {
         >
           <IconSwap active={open} first={<Menu />} second={<X />} />
         </button>
-      </div>
-      <div className="rail" ref={rail} aria-hidden="true">
-        <span />
       </div>
     </header>
   );
