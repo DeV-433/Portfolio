@@ -478,17 +478,17 @@ footer .email {
 
 /* Keep the outer and inset shadows in the same order so they interpolate. */
 main {
-  --hi: #ffffffed;
-  --lo: #24465724;
+  --hi: #ffffff8a;
+  --lo: #24465722;
   --rim: #ffffffa8;
 
   --raised:
-    -3px -3px 8px var(--hi), 4px 5px 10px var(--lo), inset 0 1px 1px var(--rim),
+    -2px -2px 6px var(--hi), 3px 4px 10px var(--lo), inset 0 1px 1px var(--rim),
     inset 0 0 0 transparent;
   --pressed:
     0 0 0 transparent, 0 0 0 transparent, inset -2px -2px 5px var(--hi),
     inset 3px 3px 7px var(--lo);
-  --panel-shadow: -6px -6px 16px var(--hi), 7px 9px 22px var(--lo);
+  --panel-shadow: -4px -4px 12px var(--hi), 7px 9px 22px var(--lo);
 }
 main.dark {
   --hi: #33445150;
@@ -652,9 +652,10 @@ main .btn:not(.ghost):active {
   border-color: transparent;
 }
 .personal {
+  border-color: color-mix(in srgb, var(--ink) 6%, #ffffff8a);
   box-shadow:
-    -5px -5px 18px var(--hi),
-    9px 18px 46px #072d4233;
+    -3px -3px 10px var(--hi),
+    9px 18px 42px #072d422e;
 }
 .bio-tabs {
   margin-top: 18px;
@@ -941,10 +942,7 @@ html[data-theme-dir="up"]::view-transition-old(root) {
 /* Floating header pills: keep crisp tactile bevels and drop the white outer glow
    so they read as physical frosted controls over dark scrolled content too. */
 main header .tools :is(.mode, .menu) {
-  box-shadow:
-    -2px -2px 5px color-mix(in srgb, var(--hi) 68%, transparent),
-    3px 4px 10px var(--lo),
-    inset 0 1px 1px var(--rim);
+  box-shadow: var(--raised);
 }
 main header.solid:not(.open) .tools :is(.mode, .menu) {
   background: color-mix(in srgb, var(--surface) 80%, transparent);
