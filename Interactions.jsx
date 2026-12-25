@@ -136,10 +136,12 @@ export function CursorFollower() {
       }
     }
     function over(event) {
-      el.toggleAttribute(
-        "data-hover",
-        !!event.target.closest("button, a, .bio-window, .heatmap i"),
+      const hover = !!event.target.closest(
+        "button, a, .bio-window, .heatmap i",
       );
+      if (el.hasAttribute("data-hover") !== hover) {
+        el.toggleAttribute("data-hover", hover);
+      }
     }
     function press(event) {
       el.toggleAttribute("data-down", event.type === "pointerdown");

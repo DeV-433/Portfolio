@@ -80,7 +80,7 @@ html[data-welcome] {
   animation-duration: 0s;
   animation-delay: 0s;
 }
-.welcome + main .status i {
+.welcome + main .status i::after {
   animation-play-state: paused;
 }
 .opening-name {

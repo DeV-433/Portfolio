@@ -148,7 +148,6 @@ nav a {
   height: 42px;
   padding: 0 17px;
   border: 1px solid transparent;
-  backdrop-filter: blur(14px);
   border-radius: 32px;
 }
 .menu {
@@ -169,16 +168,25 @@ nav a {
   gap: 12px;
 }
 .status i {
+  position: relative;
   width: 10px;
   height: 10px;
   background: #21be77;
   border-radius: 50%;
-  box-shadow: 0 0 0 4px #21be7722;
-  animation: pulse 2s infinite;
+}
+.status i::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: #21be772e;
+  will-change: transform, opacity;
+  animation: pulse 2s ease-in-out infinite;
 }
 @keyframes pulse {
   50% {
-    box-shadow: 0 0 0 7px #21be7705;
+    transform: scale(1.25);
+    opacity: 0.2;
   }
 }
 .intro p {
@@ -834,6 +842,7 @@ footer .email {
     opacity: 0;
   }
   [data-reveal="visible"] {
+    will-change: opacity, translate;
     animation: unfold 1.15s cubic-bezier(0.22, 0.68, 0.2, 1) var(--delay)
       backwards;
   }
@@ -933,7 +942,6 @@ footer {
   .profile .calendar,
   .line,
   .months,
-  .heatmap i,
   .status,
   .intro p,
   .columns p,
@@ -946,9 +954,7 @@ footer {
     transition:
       background-color 0.55s,
       color 0.45s,
-      border-color 0.5s,
-      transform 0.24s,
-      padding 0.25s;
+      border-color 0.5s;
   }
 }
 @media (max-width: 1020px) {

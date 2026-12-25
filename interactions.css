@@ -171,6 +171,7 @@ footer .email {
   border-radius: 26px;
   background: var(--paper);
   border: 1px solid #89a9b64a;
+  will-change: transform;
   animation:
     enter 0.62s 0.16s backwards,
     float-profile 5.8s 0.8s ease-in-out infinite;
@@ -729,6 +730,7 @@ header.solid .rail {
     #67e4c3
   );
   transform: translateX(calc((var(--progress, 0) - 1) * 100%));
+  will-change: transform;
 }
 @media (max-width: 720px) {
   #skills .columns > div:first-child {
@@ -772,6 +774,8 @@ html[data-custom-cursor] * {
   z-index: 20;
   pointer-events: none;
   opacity: 0;
+  contain: layout style;
+  will-change: transform, opacity;
   transition: opacity 160ms;
 }
 .cursor-ring[data-visible] {

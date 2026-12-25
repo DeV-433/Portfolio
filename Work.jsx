@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { lazy, Suspense, useEffect, useState, useRef } from "react";
 import {
   FolderGit2,
   MessagesSquare,
@@ -6,8 +6,12 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { motion, useInView, useReducedMotion } from "motion/react";
-import { MeshGradient } from "@paper-design/shaders-react";
 import aurora from "./aurora.json";
+const loadMeshGradient = () =>
+  import("@paper-design/shaders-react").then((m) => ({
+    default: m.MeshGradient,
+  }));
+const MeshGradient = lazy(loadMeshGradient);
 export const source = "https://github.com/sreenivasivbieb/Team_Tajmahal";
 export const demo = "https://teamtajmahal.vercel.app/";
 const steps = [
@@ -35,10 +39,37 @@ export default function Work({ night }) {
   const [Icon, title, body, tags] = steps[index];
   const panel = useRef();
   const visible = useInView(panel);
+  const near = useInView(panel, { once: true, margin: "400px" });
   const reduced = useReducedMotion();
-  const [webgl] = useState(
-    () => !!document.createElement("canvas").getContext("webgl2"),
-  );
+  const [ready, setReady] = useState(false);
+  const [webgl, setWebgl] = useState(false);
+  useEffect(() => {
+    if (near) {
+      setReady(true);
+      setWebgl(!!document.createElement("canvas").getContext("webgl2"));
+      return;
+    }
+    let idle;
+    const timer = setTimeout(() => {
+      const warm = () => {
+        loadMeshGradient().then(() => {
+          setReady(true);
+          setWebgl(!!document.createElement("canvas").getContext("webgl2"));
+        });
+      };
+      idle = window.requestIdleCallback
+        ? requestIdleCallback(warm, { timeout: 2000 })
+        : setTimeout(warm, 200);
+    }, 1700);
+    return () => {
+      clearTimeout(timer);
+      if (idle) {
+        window.cancelIdleCallback
+          ? cancelIdleCallback(idle)
+          : clearTimeout(idle);
+      }
+    };
+  }, [near]);
   return (
     <section id="work" className="block">
       <div className="label">03　/　Featured project</div>
@@ -68,17 +99,19 @@ export default function Work({ night }) {
           </div>
         </div>
         <div className="panel" ref={panel}>
-          {webgl && (
-            <MeshGradient
-              style={{
-                position: "absolute",
-                inset: 0,
-                width: "100%",
-                height: "100%",
-              }}
-              colors={night ? aurora.colors.slice(0, 3) : aurora.colors}
-              speed={visible && !reduced ? aurora.speed : 0}
-            />
+          {ready && webgl && (
+            <Suspense fallback={null}>
+              <MeshGradient
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  width: "100%",
+                  height: "100%",
+                }}
+                colors={night ? aurora.colors.slice(0, 3) : aurora.colors}
+                speed={visible && !reduced ? aurora.speed : 0}
+              />
+            </Suspense>
           )}
           <div className="card">
             <div className="steps">
