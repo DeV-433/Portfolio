@@ -75,6 +75,19 @@ html[data-welcome] {
   display: block;
   width: max-content;
 }
+.intro h1 > span:last-child::after,
+.opening-name i::after {
+  content: "";
+  display: inline-block;
+  width: 0.14em;
+  aspect-ratio: 1;
+  margin-left: 0.055em;
+  border-radius: 50%;
+  background: var(--accent, #8effdf);
+}
+.opening-name > span:first-child i::after {
+  content: none;
+}
 .welcome + .app #home .intro h1 {
   animation-duration: 0s;
   animation-delay: 0s;
@@ -86,7 +99,7 @@ html[data-welcome] {
   font:
     650 9vw/0.94 Tight,
     sans-serif;
-  letter-spacing: -0.064em;
+  letter-spacing: -0.043em;
 }
 .opening-name > span {
   position: absolute;

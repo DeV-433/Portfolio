@@ -30,7 +30,7 @@ html.dark {
   color-scheme: dark;
 }
 html.dark body {
-  background: #06090c;
+  background: #080f15;
 }
 .skip-link {
   position: fixed;
@@ -63,8 +63,8 @@ html.dark body {
   min-height: 100svh;
 }
 .app.dark {
-  --paper: #06090c;
-  --surface: #0c1319;
+  --paper: #080f15;
+  --surface: #101c24;
   --ink: #eef9fc;
   --muted: #aec3ca;
   --line: #24353c;
@@ -116,7 +116,7 @@ h3,
   font:
     610 clamp(48px, 5.4vw, 88px)/1 Tight,
     sans-serif;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.037em;
 }
 h3 {
   font-size: 32px;
@@ -220,7 +220,7 @@ html[data-menu-open] .status i::after {
 }
 .intro p {
   font-size: clamp(18px, min(1.6vw, 2.6svh), 26px);
-  font-weight: 510;
+  font-weight: 520;
   line-height: 1.55;
   letter-spacing: -0.02em;
 }
@@ -240,8 +240,8 @@ html[data-menu-open] .status i::after {
 .base {
   position: absolute;
   bottom: 4%;
-  left: 5%;
-  right: 5%;
+  left: var(--pad);
+  right: var(--pad);
 }
 .socials {
   gap: 22px;
@@ -264,8 +264,7 @@ html[data-menu-open] .status i::after {
 }
 .intro > *,
 .profile,
-.notebook p,
-.step-detail,
+.panes > [aria-hidden="false"],
 .readout > div,
 #journey article > div {
   animation: enter 0.72s cubic-bezier(0.18, 0.8, 0.22, 1) backwards;
@@ -336,7 +335,9 @@ html[data-menu-open] .status i::after {
 .card {
   background: #0a2130;
   color: white;
-  box-shadow: 0 7px #0002;
+  box-shadow:
+    0 12px 26px -12px #051b2e55,
+    inset 0 1px 0 #ffffff21;
 }
 .dark .notebook,
 .dark .card {
@@ -349,13 +350,18 @@ html[data-menu-open] .status i::after {
     14px ui-monospace,
     monospace;
 }
+.terminal {
+  gap: 10px;
+  border-bottom: 1px solid #ffffff26;
+  padding-bottom: 18px;
+}
 .terminal span {
   margin-left: auto;
   font-size: 12px;
 }
 .tabs,
 .steps {
-  margin: 36px 0 28px;
+  margin: 24px 0;
   gap: 8px;
   flex-wrap: wrap;
 }
@@ -374,7 +380,29 @@ html[data-menu-open] .status i::after {
 .card p {
   color: #e0e6e3;
   font-size: 17px;
-  min-height: 8.5em;
+  margin: 0 0 24px;
+}
+/* Let the longest pane set the height without measuring text in JS. */
+.panes {
+  display: grid;
+}
+.panes > * {
+  grid-area: 1 / 1;
+}
+.panes > [aria-hidden="false"] {
+  animation-duration: 0.4s;
+}
+.panes > [aria-hidden="true"] {
+  visibility: hidden;
+}
+.step-detail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.step-detail strong {
+  margin-top: auto;
+  line-height: 1.7;
 }
 .notebook > button,
 .card strong {
@@ -515,7 +543,7 @@ html[data-menu-open] .status i::after {
 }
 .calendar {
   margin-top: 40px;
-  --cell: #eff2f5;
+  --cell: #e8f0ef;
 }
 .calendar .line:last-child,
 .months {
@@ -524,6 +552,33 @@ html[data-menu-open] .status i::after {
 }
 .graph {
   margin: 14px 0;
+  /* Start on the latest week, even after a switch to a narrow viewport. */
+  direction: rtl;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.year {
+  direction: ltr;
+  min-width: 786px;
+}
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.legend i {
+  width: 11px;
+  height: 11px;
+  background: var(--cell);
+  border-radius: 3px;
+}
+.legend i:first-child {
+  margin-left: 4px;
+}
+.legend i:last-child {
+  margin-right: 4px;
 }
 .heatmap,
 .months {
@@ -544,30 +599,31 @@ html[data-menu-open] .status i::after {
   border-radius: 2px;
   background: var(--cell);
   cursor: crosshair;
+  scroll-margin-inline: 10px;
 }
-.heatmap .lv1 {
-  background: #aceebb;
+.calendar .lv1 {
+  background: #a6e6d1;
 }
-.heatmap .lv2 {
-  background: #4ac26b;
+.calendar .lv2 {
+  background: #57c4a6;
 }
-.heatmap .lv3 {
-  background: #2da44e;
+.calendar .lv3 {
+  background: #17917f;
 }
-.heatmap .lv4 {
-  background: #116329;
+.calendar .lv4 {
+  background: #07625c;
 }
 .dark .lv1 {
-  background: #033a16;
+  background: #134039;
 }
 .dark .lv2 {
-  background: #196c2e;
+  background: #1b7164;
 }
 .dark .lv3 {
-  background: #2ea043;
+  background: #37b99c;
 }
 .dark .lv4 {
-  background: #56d364;
+  background: #90f6cd;
 }
 .chosen {
   outline: 2px solid var(--ink);
@@ -639,6 +695,7 @@ footer .email {
     sans-serif;
   letter-spacing: -0.02em;
   margin-bottom: 13px;
+  color: var(--accent);
 }
 .profile strong {
   font-weight: 700;
@@ -703,10 +760,6 @@ footer .email {
   html[data-menu-open] {
     overflow: hidden;
   }
-  .notebook p,
-  .card p {
-    min-height: 6em;
-  }
   .readout {
     min-height: 168px;
   }
@@ -763,7 +816,8 @@ footer .email {
   }
   .tabs button,
   .steps button {
-    padding: 8px 10px;
+    flex: auto;
+    padding: 10px 6px;
     font-size: 13px;
   }
   .notebook p,
@@ -774,6 +828,9 @@ footer .email {
   }
   .panel {
     padding: 14px;
+  }
+  .card h3 {
+    font-size: clamp(24px, 7vw, 32px);
   }
   .card strong {
     font-size: 13px;
@@ -800,17 +857,12 @@ footer .email {
   .calendar .line {
     font-size: 14px;
   }
-  .calendar .line:last-child,
-  .months {
-    font-size: 11px;
+  .calendar .line:last-child {
+    font-size: 12px;
+    flex-wrap: wrap;
   }
-  .months,
-  .heatmap {
-    gap: 1px;
-  }
-  .heatmap i {
-    border-radius: 1px;
-    aspect-ratio: 0.7;
+  .legend {
+    display: none;
   }
   .foot .socials {
     width: 100%;
@@ -850,6 +902,14 @@ footer .email {
     background: var(--surface);
     padding: 14px 0;
   }
+  #skills .columns > div:first-child::after {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 14px;
+    pointer-events: none;
+    background: linear-gradient(var(--surface), transparent);
+  }
   #skills .columns {
     display: block;
   }
@@ -874,10 +934,13 @@ footer .email {
     right: 15px;
   }
   .keys button {
-    scroll-margin-top: 300px;
+    scroll-margin-top: 330px;
   }
 }
 @media (max-height: 560px) {
+  #skills .columns > div:first-child::after {
+    display: none;
+  }
   #skills .columns > div:first-child {
     position: static;
   }
@@ -898,7 +961,7 @@ footer .email {
   }
   [data-reveal="visible"] {
     will-change: opacity, translate;
-    animation: unfold 1.15s cubic-bezier(0.22, 0.68, 0.2, 1) var(--delay)
+    animation: unfold 0.76s cubic-bezier(0.22, 0.68, 0.2, 1) var(--delay)
       backwards;
   }
   [data-reveal]:focus-within {
@@ -907,7 +970,7 @@ footer .email {
   }
 }
 .dark .calendar {
-  --cell: #151b23;
+  --cell: #16252e;
 }
 .heatmap i {
   box-shadow: inset 0 0 0 1px #1f23280d;
@@ -931,7 +994,7 @@ footer {
   font:
     650 min(9.35vw, 15.2svh, 164px)/0.94 Tight,
     sans-serif;
-  letter-spacing: -0.064em;
+  letter-spacing: -0.043em;
   margin: 0.21em 0 0.24em -0.042em;
 }
 .ghost {
@@ -1051,7 +1114,7 @@ footer {
     font-size: 16px;
   }
   .intro h1 {
-    font-size: min(16.6vw, 10svh);
+    font-size: min(18.5vw, 10svh);
   }
   .calendar .line {
     gap: 6px;
@@ -1059,7 +1122,7 @@ footer {
 }
 @media (max-width: 720px) and (max-height: 700px) {
   .intro h1 {
-    font-size: 54px;
+    font-size: min(18vw, 64px);
   }
 }
 @media (min-width: 1150px) and (max-height: 960px) {

@@ -4,7 +4,7 @@
   inset: -30% -25% -25% 9%;
   z-index: -1;
   transform: rotate(-23deg);
-  opacity: 0.54;
+  opacity: 0.41;
   transition: opacity 0.55s;
   mask-image: radial-gradient(
     ellipse closest-side,
@@ -14,7 +14,7 @@
   );
 }
 .dark .aurora {
-  opacity: 0.32;
+  opacity: 0.36;
 }
 /* Fade the hero aurora cleanly into --paper before #about's curved edge. */
 #home::after {
@@ -258,6 +258,16 @@ footer#contact {
   --line: #304247;
   padding: clamp(60px, 6vw, 108px) 5% 3.8vw;
 }
+footer .currents {
+  left: 25%;
+  bottom: auto;
+  top: 3%;
+  width: 88%;
+  height: 48%;
+  animation: none;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent, #000 44%);
+}
 footer .label {
   margin-bottom: 30px;
 }
@@ -289,8 +299,17 @@ footer .email {
   letter-spacing: -0.061em;
   white-space: nowrap;
   margin-top: 4vw;
+  background: linear-gradient(115deg, #f1fff9 12%, #93e2d0 75%, #69bcca);
+  background-clip: text;
+  color: transparent;
 }
 @media (max-width: 880px) {
+  footer .currents {
+    top: 2%;
+    left: 40%;
+    height: 30%;
+    opacity: 0.18;
+  }
   .foot {
     gap: 16px 22px;
   }
@@ -321,44 +340,42 @@ footer .email {
   --gutter: clamp(20px, 2.3vw, 36px);
 }
 .horizon {
+  --sun: #fffcd8;
+  --mist: #ffe5b3;
+  --lake: #55b9bb;
+  --far: #7fc4b4;
+  --middle: #37989b;
+  --near: #116075;
+  --shore: #073447;
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  background: linear-gradient(135deg, #214863, #328788 52%, #73d2ae);
+  background: linear-gradient(#114255, #369a9e 34%, #a8e2ca 57%, #ffdfa5 71%);
   color: white;
 }
-.horizon::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 46%;
-  z-index: 0;
-  pointer-events: none;
-  background: linear-gradient(to bottom, #00000066, transparent);
-}
-.dark .horizon::before {
-  opacity: 0;
+.dark .horizon {
+  --sun: #e5fff7;
+  --mist: #97dcda;
+  --lake: #0b506b;
+  --far: #287385;
+  --middle: #104664;
+  --near: #092c45;
+  --shore: #041323;
+  background: linear-gradient(#020d21, #103756 40%, #418da2 70%);
 }
 .horizon .line {
   position: relative;
   z-index: 1;
-}
-.horizon:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background: linear-gradient(125deg, #041021, #0c3443);
-  opacity: 0;
-  transition: opacity 0.55s;
-}
-.dark .horizon:after {
-  opacity: 1;
-}
-.horizon .line {
   padding: 15px var(--gutter) 0;
   font-size: 14px;
   gap: 4px;
+  text-shadow: 0 1px 4px #05223366;
+}
+.horizon .stars {
+  opacity: 0;
+}
+.dark .horizon .stars {
+  opacity: 0.85;
 }
 .horizon span {
   display: flex;
@@ -375,12 +392,9 @@ footer .email {
   display: block;
   width: 100%;
   margin-top: -7%;
+  overflow: visible;
   position: relative;
   z-index: -1;
-  transition: filter 0.55s;
-}
-.dark .horizon > svg {
-  filter: brightness(0.72) saturate(0.75);
 }
 .bio-tabs {
   margin: 0 var(--gutter);
@@ -479,6 +493,10 @@ footer .email {
   }
 }
 @media (max-width: 420px) {
+  .aurora {
+    inset: -20% -42% -10% 0;
+    opacity: 0.28;
+  }
   .personal {
     --gutter: 16px;
   }
@@ -487,26 +505,15 @@ footer .email {
     font-size: 12px;
   }
 }
-.orbit {
+.orbit,
+.reflection {
   transition: transform 0.65s cubic-bezier(0.22, 0.72, 0.25, 1);
-}
-.horizon > svg > path {
-  transform-origin: center bottom;
-  transition: transform 0.6s ease;
-}
-@media (hover: hover) {
-  .personal:hover .horizon > svg > path:nth-last-child(2) {
-    transform: scale(1.08, 1.03);
-  }
-  .personal:hover .horizon > svg > path:last-child {
-    transform: scale(1.13, 1.09);
-  }
 }
 
 /* Keep the outer and inset shadows in the same order so they interpolate. */
 .app {
-  --hi: #ffffff8a;
-  --lo: #24465722;
+  --hi: #ffffff7a;
+  --lo: #2446571c;
   --rim: #ffffffa8;
 
   --raised:
@@ -518,8 +525,8 @@ footer .email {
   --panel-shadow: -4px -4px 12px var(--hi), 7px 9px 22px var(--lo);
 }
 .app.dark {
-  --hi: #33445150;
-  --lo: #000b;
+  --hi: #33445145;
+  --lo: #0008;
   --rim: #ffffff15;
 }
 header .mode {
@@ -727,8 +734,9 @@ header .mode {
   border-color: #0c253314;
   border-color: color-mix(in srgb, var(--ink) 8%, transparent);
   box-shadow:
-    -3px -3px 10px var(--hi),
-    9px 18px 42px #072d422e;
+    0 4px 9px #072d420a,
+    0 22px 56px -14px #072d4240,
+    inset 0 1px var(--rim);
 }
 .dark .personal {
   border-color: #ffffff1f;
@@ -737,7 +745,7 @@ header .mode {
     9px 18px 42px #000a;
 }
 .bio-tabs {
-  margin-top: 18px;
+  margin-top: 24px;
   gap: 5px;
   padding: 5px;
   background: var(--surface);
@@ -812,7 +820,7 @@ header .mode {
 }
 @media (max-width: 720px) {
   .calendar .graph {
-    padding: 10px 8px;
+    padding: 12px;
   }
   .profile .actions {
     gap: 14px;
@@ -1026,135 +1034,147 @@ html[data-theme-swap] *::after {
   }
 }
 
-/* Floating header pills: keep crisp tactile bevels and subtle borders with 4 matched shadow layers. */
-.app header.solid:not(.open) .logo {
-  padding: 6px 12px;
+/* Keep every control anchored as the page starts moving. */
+header .logo {
+  height: 42px;
+  position: relative;
+  isolation: isolate;
+}
+header .logo::before {
+  content: "";
+  position: absolute;
+  inset: 0 -12px;
+  z-index: -1;
   border-radius: 99px;
-  background: rgba(237, 245, 245, 0.86);
-  background: color-mix(in srgb, var(--surface) 86%, transparent);
-  border: 1px solid #0c25331f;
-  border-color: color-mix(in srgb, var(--ink) 12%, transparent);
-  box-shadow:
-    0 6px 16px -4px #0c253322,
-    0 1px 3px #0c253312,
-    inset 0 1px 0 #ffffff88,
-    inset 0 -1px 0 #0c25330a;
+  opacity: 0;
+  transition: opacity 220ms;
 }
-.app.dark header.solid:not(.open) .logo {
-  background: rgba(12, 19, 25, 0.82);
-  background: color-mix(in srgb, var(--surface) 82%, transparent);
-  border-color: #ffffff1f;
-  box-shadow:
-    0 8px 20px -4px #000a,
-    0 2px 4px #0007,
-    inset 0 1px 0 #ffffff18,
-    inset 0 -1px 0 transparent;
+header.solid:not(.open) .logo::before {
+  opacity: 1;
 }
-.app header.solid:not(.open) .tools :is(.mode, .menu) {
-  background: rgba(237, 245, 245, 0.86);
-  background: color-mix(in srgb, var(--surface) 86%, transparent);
-  border-color: #0c253320;
-  border-color: color-mix(in srgb, var(--ink) 14%, transparent);
+header .logo::before,
+.app header.solid:not(.open) .tools > :not(:active),
+.app header.solid:not(.open) .slide-links {
+  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
   box-shadow:
-    0 6px 18px -4px #0c253324,
-    0 1px 3px #0c253312,
-    inset 0 1px 0 #ffffff88,
-    inset 0 -1px 0 #0c25330c;
+    0 4px 14px -4px var(--lo),
+    inset 0 0 0 1px var(--rim);
 }
-.app header.solid:not(.open) .tools :is(.mode, .menu):active {
+.app header.solid .slide-links span {
+  background: var(--paper);
+  background: color-mix(in srgb, var(--paper), var(--accent) 9%);
   box-shadow:
-    0 0 0 transparent,
-    0 0 0 transparent,
-    inset -2px -2px 5px var(--hi),
-    inset 3px 3px 7px var(--lo);
+    0 2px 6px var(--lo),
+    inset 0 1px var(--rim);
 }
-.app header.solid:not(.open) :is(.slide-links, .tools .theme) {
-  background: rgba(237, 245, 245, 0.86);
-  background: color-mix(in srgb, var(--surface) 86%, transparent);
-  border-color: #0c253320;
-  border-color: color-mix(in srgb, var(--ink) 14%, transparent);
-  box-shadow:
-    0 6px 18px -4px #0c253320,
-    0 1px 3px #0c253312,
-    inset 0 2px 5px #0c25331c,
-    inset 0 -1px 0 #ffffff80;
-}
-.app header.solid:not(.open) .slide-links span {
-  background: rgba(249, 252, 252, 0.96);
-  background: color-mix(in srgb, var(--paper) 96%, transparent);
-  box-shadow:
-    0 2px 6px #0c253320,
-    0 1px 2px #0c253310,
-    inset 0 1px 0 #ffffffd0,
-    inset 0 0 0 transparent;
-}
-.app.dark header.solid:not(.open) .tools :is(.mode, .menu) {
-  background: rgba(12, 19, 25, 0.82);
-  background: color-mix(in srgb, var(--surface) 82%, transparent);
-  border-color: #ffffff1f;
-  box-shadow:
-    0 8px 20px -4px #000a,
-    0 2px 4px #0007,
-    inset 0 1px 0 #ffffff1a,
-    inset 0 0 0 transparent;
-}
-.app.dark header.solid:not(.open) .tools :is(.mode, .menu):active {
-  box-shadow:
-    0 0 0 transparent,
-    0 0 0 transparent,
-    inset -2px -2px 5px var(--hi),
-    inset 3px 3px 7px var(--lo);
-}
-.app.dark header.solid:not(.open) :is(.slide-links, .tools .theme) {
-  background: rgba(12, 19, 25, 0.8);
-  background: color-mix(in srgb, var(--surface) 80%, transparent);
-  border-color: #ffffff1a;
-  box-shadow:
-    0 8px 20px -4px #000a,
-    0 0 0 transparent,
-    inset 0 2px 6px #0009,
-    inset 0 -1px 0 #ffffff12;
-}
-.app.dark header.solid:not(.open) .slide-links span {
-  background: rgba(6, 9, 12, 0.96);
-  background: color-mix(in srgb, var(--paper) 96%, transparent);
-  box-shadow:
-    0 2px 8px #0008,
-    0 0 0 transparent,
-    inset 0 1px 0 #ffffff18,
-    inset 0 0 0 transparent;
-}
-@media (max-width: 1020px) {
-  .app header.solid:not(.open) .slide-links {
-    background: none;
-    border-color: transparent;
-    box-shadow: none;
+@media (max-width: 720px) {
+  header .logo {
+    height: 37px;
+  }
+  header .logo::before {
+    inset-inline: -8px;
   }
 }
 
-/* Pure optical progressive blur (4 cropped cumulative layers, no white wash).
-   Kept outside <header> so mobile browsers never trap backdrop-filter. */
+/* The container must stay transparent. Opacity, masks or filters here
+   would isolate its children from the scrolling backdrop. */
 .header-blur {
   position: fixed;
   inset: 0 0 auto;
-  height: 108px;
+  height: 114px;
   z-index: 9;
   pointer-events: none;
   visibility: hidden;
-  transition: visibility 0s linear 0.3s;
+  transition: visibility 0s linear 220ms;
 }
 .header-blur.active {
   visibility: visible;
-  transition: visibility 0s linear 0s;
+  transition-delay: 0s;
 }
-.header-blur i {
+.header-blur i,
+.header-blur::after {
   position: absolute;
   inset: 0 0 auto;
+  height: 100%;
   opacity: 0;
-  transition: opacity 0.28s ease;
+  transition: opacity 220ms ease-out;
 }
-.header-blur.active i {
+.header-blur.active i,
+.header-blur.active::after {
   opacity: 1;
+}
+/* Keep the light backdrop optically clear. Only the controls supply contrast. */
+.dark .header-blur::after {
+  content: "";
+  background: linear-gradient(var(--paper) 50%, transparent);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))
+  and
+  (
+    (mask-image: linear-gradient(black, transparent)) or
+      (-webkit-mask-image: linear-gradient(black, transparent))
+  ) {
+  /* Feather each pass into the finer one below. Crop the largest kernels
+     closest to the top edge to bound the filtered area on every frame. */
+  .header-blur i {
+    --fade: linear-gradient(
+      #000 var(--start),
+      #000d calc(var(--start) * 0.75 + 25%),
+      #0004 calc(var(--start) * 0.25 + 75%),
+      transparent
+    );
+    -webkit-mask-image: var(--fade);
+    mask-image: var(--fade);
+    -webkit-backdrop-filter: blur(var(--radius));
+    backdrop-filter: blur(var(--radius));
+  }
+  .header-blur i:nth-child(1) {
+    --radius: 1.5px;
+    --start: 65%;
+  }
+  .header-blur i:nth-child(2) {
+    height: 83%;
+    --radius: 4px;
+    --start: 55%;
+  }
+  .header-blur i:nth-child(3) {
+    height: 68%;
+    --radius: 9px;
+    --start: 40%;
+  }
+  .header-blur i:nth-child(4) {
+    height: 54%;
+    --radius: 18px;
+    --start: 18%;
+  }
+  .dark .header-blur::after {
+    background: var(--paper);
+    --tint: linear-gradient(#000b, #0007 34%, #0002 64%, transparent 94%);
+    -webkit-mask-image: var(--tint);
+    mask-image: var(--tint);
+  }
+}
+@media (max-width: 720px) {
+  .header-blur {
+    height: 98px;
+  }
+  .header-blur i:nth-child(4) {
+    --radius: 14px;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .header-blur i {
+    display: none;
+  }
+  .dark .header-blur::after {
+    content: none;
+  }
+  header .logo::before,
+  .app header.solid:not(.open) .tools > :not(:active),
+  .app header.solid:not(.open) .slide-links {
+    background: var(--surface);
+  }
 }
 .menu-backdrop {
   display: none;
@@ -1213,45 +1233,9 @@ html[data-theme-swap] *::after {
       visibility 0s linear 0s;
   }
 }
-.header-blur i:nth-child(1) {
-  height: 100%;
-  -webkit-backdrop-filter: blur(1px);
-  backdrop-filter: blur(1px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0% 72%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0% 72%, transparent 100%);
-}
-.header-blur i:nth-child(2) {
-  height: 82%;
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0% 58%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0% 58%, transparent 100%);
-}
-.header-blur i:nth-child(3) {
-  height: 64%;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0% 42%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0% 42%, transparent 100%);
-}
-.header-blur i:nth-child(4) {
-  height: 46%;
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0% 24%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0% 24%, transparent 100%);
-}
 @media (max-width: 720px) {
   #skills .columns > div:first-child {
     padding-top: 12px;
-  }
-  .header-blur {
-    height: 92px;
-  }
-  .header-blur i:nth-child(4) {
-    height: 52%;
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
   }
 }
 
@@ -1384,30 +1368,35 @@ html[data-scrollbar-drag] .cursor-ring {
   footer#contact {
     padding-inline: max(5%, (100vw - 1560px) / 2);
   }
-  .base {
-    left: max(5%, (100vw - 1560px) / 2);
-    right: max(5%, (100vw - 1560px) / 2);
-  }
 }
 @media (max-width: 880px) {
   .foot .status {
     justify-content: flex-start;
   }
 }
-@media (max-width: 720px) {
-  .heatmap,
-  .months {
-    gap: 2px;
+@media (max-width: 530px) {
+  .foot {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    justify-items: start;
+    gap: 8px 10px;
+    margin-top: 44px;
   }
-}
-@media (max-width: 420px) {
-  .heatmap,
-  .months {
-    gap: 1.5px;
+  .foot .socials,
+  .foot .status {
+    grid-column: 1 / -1;
   }
-  .months {
-    font-size: 9px;
-    letter-spacing: -0.02em;
+  .foot .socials {
+    gap: 10px;
+  }
+  .signature {
+    margin-top: 30px;
+  }
+  #work .actions {
+    gap: 8px;
+  }
+  #work .source {
+    padding-inline: 4px;
   }
 }
 

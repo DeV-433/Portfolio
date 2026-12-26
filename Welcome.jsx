@@ -9,6 +9,19 @@ const currentPaths = Array.from({ length: 22 }, (_, i) => (
   />
 ));
 
+export function Currents() {
+  return (
+    <svg
+      className="currents"
+      aria-hidden="true"
+      viewBox="0 0 1440 540"
+      preserveAspectRatio="none"
+    >
+      {currentPaths}
+    </svg>
+  );
+}
+
 export function firstLanding() {
   if (
     (location.hash && location.hash !== "#home") ||
@@ -125,13 +138,7 @@ export default function Welcome({ finish }) {
     <div className="welcome" aria-hidden="true" onClick={() => finish(false)}>
       <div className="curtain">
         <div className="curtain-stage">
-          <svg
-            className="currents"
-            viewBox="0 0 1440 540"
-            preserveAspectRatio="none"
-          >
-            {currentPaths}
-          </svg>
+          <Currents />
           <div className="opening-name" ref={name}>
             <span>
               <b>

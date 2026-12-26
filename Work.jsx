@@ -29,7 +29,6 @@ const steps = [
 ];
 export default function Work() {
   const [index, set] = useState(0);
-  const [Icon, title, body, tags] = steps[index];
   return (
     <section id="work" className="block">
       <div className="label">03　/　Featured project</div>
@@ -71,11 +70,19 @@ export default function Work() {
                 </button>
               ))}
             </div>
-            <div className="step-detail" key={index} aria-live="polite">
-              <Icon size={32} />
-              <h3>{title}</h3>
-              <p>{body}</p>
-              <strong>{tags}</strong>
+            <div className="panes" aria-live="polite">
+              {steps.map(([Icon, title, body, tags], i) => (
+                <div
+                  key={title}
+                  className="step-detail"
+                  aria-hidden={index !== i}
+                >
+                  <Icon size={32} />
+                  <h3>{title}</h3>
+                  <p>{body}</p>
+                  <strong>{tags}</strong>
+                </div>
+              ))}
             </div>
           </div>
         </div>

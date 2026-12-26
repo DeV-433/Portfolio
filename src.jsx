@@ -1,5 +1,12 @@
-import Welcome, { firstLanding, Mark, Name } from "./Welcome";
-import { memo, useState, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import Welcome, { Currents, firstLanding, Mark, Name } from "./Welcome";
+import {
+  memo,
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from "react";
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import {
@@ -127,8 +134,8 @@ function Header({ night, toggle, recruiter, menuOpen, setMenuOpen }) {
       frame = 0;
       const y = Math.max(0, window.scrollY);
       const progress = Math.min(y / limit, 1);
-      if (solid !== y > 60) {
-        solid = y > 60;
+      if (solid !== y > 4) {
+        solid = y > 4;
         stick(solid);
       }
       const current =
@@ -378,7 +385,7 @@ function About() {
         <article className="notebook">
           <div className="terminal">
             <Terminal />
-            devanshu / field-notes<span aria-hidden="true">● ● ●</span>
+            field-notes.md<span aria-hidden="true">● ● ●</span>
           </div>
           <div className="tabs">
             {notes.map(([name], j) => (
@@ -387,9 +394,13 @@ function About() {
               </button>
             ))}
           </div>
-          <p key={i} aria-live="polite">
-            {notes[i][1]}
-          </p>
+          <div className="panes" aria-live="polite">
+            {notes.map(([label, text], j) => (
+              <p key={label} aria-hidden={i !== j}>
+                {text}
+              </p>
+            ))}
+          </div>
           <button onClick={() => set((i + 1) % notes.length)}>
             Next note <ChevronRight size={16} />
           </button>
@@ -619,10 +630,18 @@ const Calendar = memo(function Calendar({ activity }) {
   const index = dayMap.get(selectedDate);
   const day = days[index];
   const grid = useRef(null);
+  const keyboard = useRef(false);
   useLayoutEffect(() => {
     if (index === undefined) return;
     const cell = grid.current.children[index];
     cell.classList.add("chosen");
+    if (keyboard.current) {
+      cell.scrollIntoView({
+        block: "nearest",
+        inline: "nearest",
+        behavior: "instant",
+      });
+    }
     return () => cell.classList.remove("chosen");
   }, [index, days]);
   const select = (entry) => selectDate(entry ? entry[0] : null);
@@ -648,7 +667,11 @@ const Calendar = memo(function Calendar({ activity }) {
         style={{ "--weeks": weeks }}
         onMouseLeave={() => select(null)}
         onBlur={() => select(null)}
+        onPointerOver={() => {
+          keyboard.current = false;
+        }}
         onKeyDown={(e) => {
+          keyboard.current = true;
           if (e.key === "Home") {
             e.preventDefault();
             select(days[0]);
@@ -678,30 +701,39 @@ const Calendar = memo(function Calendar({ activity }) {
           total + " contributions. Use arrow keys to inspect daily activity."
         }
       >
-        <div className="months">
-          {months.map((m) => (
-            <span style={{ gridColumn: m.col }} key={m.date}>
-              {m.label}
-            </span>
-          ))}
-        </div>
-        <div
-          className="heatmap"
-          ref={grid}
-          onPointerOver={(e) => {
-            const date = e.target?.dataset?.date;
-            if (date) selectDate(date);
-          }}
-          onClick={(e) => {
-            const date = e.target?.dataset?.date;
-            if (date) selectDate(date);
-          }}
-        >
-          {cells}
+        <div className="year">
+          <div className="months">
+            {months.map((m) => (
+              <span style={{ gridColumn: m.col }} key={m.date}>
+                {m.label}
+              </span>
+            ))}
+          </div>
+          <div
+            className="heatmap"
+            ref={grid}
+            onPointerOver={(e) => {
+              const date = e.target?.dataset?.date;
+              if (date) selectDate(date);
+            }}
+            onClick={(e) => {
+              const date = e.target?.dataset?.date;
+              if (date) selectDate(date);
+            }}
+          >
+            {cells}
+          </div>
         </div>
       </div>
       <div className="line">
         <span>{total} contributions</span>
+        <span className="legend" aria-hidden="true">
+          Less <i />
+          <i className="lv1" />
+          <i className="lv2" />
+          <i className="lv3" />
+          <i className="lv4" /> More
+        </span>
         <span aria-live="polite">{caption}</span>
       </div>
     </div>
@@ -745,6 +777,7 @@ function Email() {
 function Contact({ inert }) {
   return (
     <footer id="contact" inert={inert}>
+      <Currents />
       <div className="label">06　/　Contact</div>
       <h2>Let’s talk.</h2>
       <Email />
@@ -881,17 +914,17 @@ function observeReveals() {
   document.addEventListener("animationcancel", finish);
   const groups = [
     [0, ".label"],
-    [110, "h2"],
+    [70, "h2"],
     [
-      210,
+      130,
       ".columns > :first-child > p:first-of-type, .trail, .calendar > .line:first-child, footer > .email",
     ],
     [
-      320,
+      190,
       ".columns > :first-child > p + p, .notebook, .panel, .readout, #journey article, .graph",
     ],
     [
-      440,
+      250,
       ".facts, .columns .actions, .calendar > .line:last-child, .foot, .signature",
     ],
   ];
@@ -906,7 +939,7 @@ function observeReveals() {
     }
     section
       .querySelectorAll(".keys > div")
-      .forEach((row, i) => watch(row, 160 + i * 95));
+      .forEach((row, i) => watch(row, 100 + i * 60));
   }
   return () => {
     observer.disconnect();

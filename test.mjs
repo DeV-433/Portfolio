@@ -41,6 +41,40 @@ try {
       true,
     );
     const switchBounds = await p.locator(".mode").boundingBox();
+    const logo = p.locator(".logo");
+    const logoBounds = await logo.boundingBox();
+    await p.evaluate(() => document.querySelector("#about").scrollIntoView());
+    const blur = p.locator(".header-blur.active");
+    await blur.waitFor();
+    assert.deepEqual(await logo.boundingBox(), logoBounds);
+    // In light mode, blur the actual page colors without a tinted overlay.
+    assert.equal(
+      await blur.evaluate((el) => getComputedStyle(el, "::after").content),
+      "none",
+    );
+    const layers = await blur.locator("i").evaluateAll((nodes) =>
+      nodes.map((el) => {
+        const style = getComputedStyle(el);
+        return {
+          height: el.getBoundingClientRect().height,
+          radius: parseFloat(style.backdropFilter.slice(5)),
+          mask: style.maskImage,
+          background: style.backgroundColor,
+        };
+      }),
+    );
+    assert.ok(layers.length >= 3);
+    for (const [i, layer] of layers.entries()) {
+      assert.match(layer.mask, /linear-gradient/);
+      assert.equal(layer.background, "rgba(0, 0, 0, 0)");
+      assert.ok(layer.radius > 0);
+      if (i) {
+        assert.ok(layer.radius > layers[i - 1].radius);
+        assert.ok(layer.height < layers[i - 1].height);
+      }
+    }
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await blur.waitFor({ state: "detached" });
     await p.click(".mode");
     await p.waitForSelector(".profile");
     assert.equal(await p.locator(".cursor-ring").count(), 0);
@@ -111,11 +145,40 @@ try {
   await p.click('nav a[href="#skills"]');
   await p.click(".keys button:nth-child(2)");
   assert.equal(await p.innerText(".readout h3"), "C++");
-  await p.click(".steps button:last-child");
+  for (const selector of [".notebook", ".card"]) {
+    const panel = p.locator(selector);
+    const height = (await panel.boundingBox()).height;
+    for (const button of await panel
+      .locator(".tabs button, .steps button")
+      .all()) {
+      await button.click();
+      assert.equal((await panel.boundingBox()).height, height);
+      assert.equal(await panel.locator(".panes > :visible").count(), 1);
+    }
+  }
   await p.click(".trail button:first-child");
   await p.focus(".graph");
   await p.keyboard.press("ArrowLeft");
-  console.log(await p.innerText(".calendar .line:last-child"));
+  const chosen = p.locator(".heatmap .chosen");
+  assert.equal(
+    await chosen.getAttribute("data-date"),
+    storedActivity.days.at(-8)[0],
+  );
+  for (const [key, index] of [
+    ["Home", 0],
+    ["End", -1],
+  ]) {
+    await p.keyboard.press(key);
+    assert.equal(
+      await chosen.getAttribute("data-date"),
+      storedActivity.days.at(index)[0],
+    );
+    const cell = await chosen.boundingBox();
+    const graph = await p.locator(".graph").boundingBox();
+    assert.ok(
+      cell.x >= graph.x && cell.x + cell.width <= graph.x + graph.width,
+    );
+  }
   // Verify motion separately from the reduced-motion interaction checks.
   await p.setViewportSize({ width: 1366, height: 768 });
   await p.emulateMedia({ reducedMotion: "no-preference" });
@@ -168,7 +231,10 @@ try {
     ".heatmap i",
   ]) {
     assert.equal(
-      await p.locator(selector).first().evaluate((el) => getComputedStyle(el).cursor),
+      await p
+        .locator(selector)
+        .first()
+        .evaluate((el) => getComputedStyle(el).cursor),
       "none",
     );
   }

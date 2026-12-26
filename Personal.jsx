@@ -64,46 +64,100 @@ function Horizon({ page }) {
       </div>
       <svg viewBox="0 0 500 160" preserveAspectRatio="none" aria-hidden="true">
         <defs>
-          <linearGradient id="ridge">
-            <stop stopColor="#2e91a3" />
-            <stop offset="1" stopColor="#69dfb2" />
+          <linearGradient id="water" x2="0" y2="1">
+            <stop stopColor="var(--mist)" />
+            <stop offset="1" stopColor="var(--lake)" />
           </linearGradient>
+          <radialGradient id="halo">
+            <stop stopColor="var(--sun)" stopOpacity=".8" />
+            <stop offset="1" stopColor="var(--sun)" stopOpacity="0" />
+          </radialGradient>
+          <path
+            id="pine"
+            d="M0 0l-3 8h1l-3 6h2l-4 7h6v3h2v-3h6l-4-7h2L2 8h1Z"
+          />
+          <g id="grove">
+            <use href="#pine" transform="translate(0 8) scale(.7)" />
+            <use href="#pine" x="7" />
+            <use href="#pine" transform="translate(15 6) scale(.8)" />
+            <use href="#pine" transform="translate(22 12) scale(.55)" />
+          </g>
         </defs>
+        <path
+          className="stars"
+          stroke="#def8ff"
+          strokeLinecap="round"
+          strokeWidth="1.6"
+          d="M32 48h0m32-21h0m36 36h0m43-32h0m14 21h0m31-32h0m29 19h0m41-28h0m21 37h0m30-22h0m27-9h0m39 47h0m17-32h0m61 27h0m23-17h0"
+        />
         <g
           className="orbit"
           style={{
-            transform:
-              "translate(" +
-              -page * 86 +
-              "px," +
-              (page === 1 ? -23 : 0) +
-              "px)",
+            transform: `translate(${-page * 86}px, ${page === 1 ? -14 : 0}px)`,
           }}
         >
-          <circle cx="336" cy="96" r="49" fill="#fcffdf" />
-          {[66, 84, 102, 120].map((r) => (
+          <circle cx="336" cy="80" r="112" fill="url(#halo)" />
+          <circle cx="336" cy="80" r="31" fill="var(--sun)" />
+          {[49, 68, 87].map((r) => (
             <circle
               key={r}
               cx="336"
-              cy="96"
+              cy="80"
               r={r}
               fill="none"
               stroke="#fff"
-              opacity=".26"
-              strokeDasharray="2 4"
+              opacity=".34"
+              strokeDasharray="1 4"
             />
           ))}
         </g>
-        <path d="M0 64 Q92 42 230 100 T500 77V160H0" fill="url(#ridge)" />
         <path
-          d="M0 120 C90 138 135 60 249 85S420 140 500 58V160H0"
-          fill="#167982"
+          stroke="var(--near)"
+          strokeWidth="1.6"
+          fill="none"
+          strokeLinecap="round"
+          d="M133 51q5 0 8 4 2-5 7-6m7-8q4 0 6 3 1-4 5-5m-53 3q3 0 5 2 2-3 4-3"
         />
         <path
-          d="M0 86 C120 71 148 177 295 119 S422 65 500 96V160H0"
-          fill="#0a475d"
+          fill="var(--far)"
+          d="M0 76Q40 57 76 71T150 80L197 63Q205 60 219 66L287 93Q316 100 371 82L419 67L500 89V120H0Z"
         />
-        <path d="M0 145 Q87 89 225 133 T500 113V160H0" fill="#0a293b" />
+        <path
+          fill="var(--middle)"
+          d="M0 54Q52 58 102 79T184 90Q211 77 253 94T316 101Q382 91 417 74T500 53V115H0Z"
+        />
+        <path fill="url(#water)" d="M0 106H500V160H0Z" />
+        <path
+          stroke="var(--sun)"
+          strokeWidth="1.4"
+          opacity=".74"
+          strokeLinecap="round"
+          style={{ transform: `translateX(${-page * 86}px)` }}
+          className="reflection"
+          d="M305 108h60m-47 3h37m-30 4h24m-32 3h8m5 4h24m-20 4h9m-19 5h15m-2 6h6m-16 6h3"
+        />
+        <path
+          fill="var(--near)"
+          d="M0 74Q60 72 110 91T212 104L265 111H0ZM500 72Q455 78 420 96T357 113H500Z"
+        />
+        <g fill="var(--near)">
+          <use href="#grove" transform="translate(95 75) scale(.7)" />
+          <use href="#grove" transform="translate(389 98) scale(.44)" />
+          <use href="#grove" transform="translate(399 91) scale(.62)" />
+        </g>
+        <path
+          fill="var(--shore)"
+          d="M0 85Q55 86 103 111T208 138L288 160H0ZM500 94Q466 97 450 113T381 143L323 160H500Z"
+        />
+        <g fill="var(--shore)">
+          <use href="#grove" transform="translate(0 47) scale(1.9)" />
+          <use href="#grove" transform="translate(41 70) scale(1.3)" />
+          <use href="#grove" transform="translate(65 86) scale(.82)" />
+          <use href="#grove" transform="translate(113 109) scale(.68)" />
+          <use href="#grove" transform="translate(429 111) scale(.9)" />
+          <use href="#grove" transform="translate(448 92) scale(1.25)" />
+          <use href="#grove" transform="translate(469 66) scale(1.85)" />
+        </g>
       </svg>
     </div>
   );
@@ -190,7 +244,12 @@ export default function Personal({ activity }) {
         className="bio-window"
         onPointerDown={(e) => {
           if (e.isPrimary && e.button === 0 && !e.target.closest("a")) {
-            start.current = { id: e.pointerId, x: e.clientX, y: e.clientY, captured: false };
+            start.current = {
+              id: e.pointerId,
+              x: e.clientX,
+              y: e.clientY,
+              captured: false,
+            };
             if (e.pointerType !== "touch") {
               try {
                 e.currentTarget.setPointerCapture(e.pointerId);
