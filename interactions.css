@@ -79,6 +79,7 @@
 }
 @media (max-width: 1020px) {
   .slide-links {
+    flex: none;
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -187,7 +188,19 @@
     display: none;
   }
 }
-@media (max-width: 1020px) and (max-height: 520px) {
+@media (max-width: 530px) and (max-height: 520px) {
+  nav {
+    padding-block: 74px 16px;
+  }
+  .slide-links {
+    gap: 4px;
+  }
+  .slide-links a {
+    font-size: clamp(24px, 6.4svh, 32px);
+    padding: 6px 0;
+  }
+}
+@media (min-width: 531px) and (max-width: 1020px) and (max-height: 520px) {
   nav {
     padding: 78px var(--pad) 24px;
   }
@@ -256,7 +269,7 @@ footer#contact {
   --accent: #89edc9;
   --muted: #c2d6de;
   --line: #304247;
-  padding: clamp(60px, 6vw, 108px) 5% 3.8vw;
+  padding: clamp(60px, 6vw, 108px) 5% min(3.8vw, 66px);
 }
 footer .currents {
   left: 25%;
@@ -293,17 +306,17 @@ footer .email {
 }
 .signature {
   font:
-    600 12.55vw/1 Tight,
+    600 min(12.55vw, 217px)/1 Tight,
     sans-serif;
   text-align: center;
   letter-spacing: -0.061em;
   white-space: nowrap;
-  margin-top: 4vw;
+  margin-top: min(4vw, 70px);
   background: linear-gradient(115deg, #f1fff9 12%, #93e2d0 75%, #69bcca);
   background-clip: text;
   color: transparent;
 }
-@media (max-width: 880px) {
+@media (max-width: 950px) {
   footer .currents {
     top: 2%;
     left: 40%;
@@ -810,7 +823,7 @@ header .mode {
 .profile .graph {
   padding: 9px 14px;
 }
-@media (min-width: 1150px) and (max-height: 960px) {
+@media (min-width: 1150px) and (max-height: 880px) {
   .profile .graph {
     margin: 7px 0;
   }
@@ -923,8 +936,17 @@ footer#contact::after {
 #skills .keys > div + div {
   margin-top: 18px;
 }
-/* Center navigation independently of the unequal logo and controls. */
-@media (min-width: 1230px) {
+/* Keep equal space on each side of the navigation on smaller laptops. */
+@media (min-width: 1021px) and (max-width: 1149px) {
+  header .mode {
+    width: 160px;
+    padding-inline: 10px;
+  }
+  .slide-links a {
+    padding-inline: 9px;
+  }
+}
+@media (min-width: 1021px) {
   header {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
@@ -1039,6 +1061,20 @@ header .logo {
   height: 42px;
   position: relative;
   isolation: isolate;
+  transition:
+    translate 460ms cubic-bezier(0.22, 0.68, 0.24, 1),
+    opacity 260ms ease-out,
+    transform 0.2s;
+}
+/* Leave the logo in the layout so a mid-transition reversal starts in place. */
+header .logo[inert] {
+  translate: 0 calc(-100% - 24px);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    translate 340ms cubic-bezier(0.5, 0, 0.85, 0.5),
+    opacity 340ms ease-in,
+    visibility 0s linear 340ms;
 }
 header .logo::before {
   content: "";
@@ -1317,7 +1353,7 @@ html[data-scrollbar-drag] .cursor-ring {
     max-height: 150px;
   }
 }
-@media (min-width: 721px) and (max-height: 520px) {
+@media (min-width: 650px) and (max-height: 520px) {
   #home {
     height: auto;
     min-height: 100svh;
@@ -1335,6 +1371,9 @@ html[data-scrollbar-drag] .cursor-ring {
     translate: none;
     width: auto;
   }
+  #home .intro {
+    align-self: start;
+  }
   #home .intro h1 {
     font-size: clamp(44px, 11svh, 76px);
   }
@@ -1343,6 +1382,13 @@ html[data-scrollbar-drag] .cursor-ring {
   }
   #home .actions {
     margin-top: 16px;
+    gap: 12px;
+  }
+  #home .btn {
+    padding-inline: 17px;
+    height: 44px;
+    gap: 10px;
+    font-size: 14px;
   }
   #home .horizon > svg {
     max-height: 92px;
@@ -1359,12 +1405,11 @@ html[data-scrollbar-drag] .cursor-ring {
   }
 }
 @media (min-width: 1700px) {
-  header,
   footer#contact {
     padding-inline: max(5%, (100vw - 1560px) / 2);
   }
 }
-@media (max-width: 880px) {
+@media (max-width: 950px) {
   .foot .status {
     justify-content: flex-start;
   }

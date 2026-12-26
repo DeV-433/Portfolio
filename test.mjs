@@ -29,6 +29,10 @@ try {
     [390, 844],
     [768, 1024],
     [320, 568],
+    [320, 480],
+    [844, 390],
+    [1280, 720],
+    [1920, 1080],
     [1024, 768],
   ]) {
     await p.setViewportSize({ width, height });
@@ -41,6 +45,24 @@ try {
       true,
     );
     const switchBounds = await p.locator(".mode").boundingBox();
+    const themeBounds = await p.locator(".theme").boundingBox();
+    if (width > 1020) {
+      const nav = await p.locator("nav").boundingBox();
+      assert.ok(Math.abs(nav.x + nav.width / 2 - width / 2) < 1);
+    } else {
+      await p.click(".menu");
+      assert.ok(
+        await p
+          .locator("nav")
+          .evaluate((el) => el.scrollWidth <= el.clientWidth),
+      );
+      await p.keyboard.press("Escape");
+    }
+    assert.ok(
+      await p
+        .locator(".signature")
+        .evaluate((el) => el.scrollWidth <= el.clientWidth),
+    );
     const logo = p.locator(".logo");
     const logoBounds = await logo.boundingBox();
     await p.evaluate(() => document.querySelector("#about").scrollIntoView());
@@ -78,7 +100,16 @@ try {
     await p.click(".mode");
     await p.waitForSelector(".profile");
     assert.equal(await p.locator(".cursor-ring").count(), 0);
-    if (width === 1366)
+    assert.ok(
+      await logo.evaluate(
+        (el) =>
+          el.inert &&
+          el.getBoundingClientRect().bottom < 0 &&
+          !el.getAnimations().length,
+      ),
+    );
+    assert.deepEqual(await p.locator(".theme").boundingBox(), themeBounds);
+    if (width === 1366 || width === 1280)
       assert.equal(await p.evaluate(() => document.body.scrollHeight), height);
     assert.equal(
       await p.evaluate(
@@ -91,6 +122,8 @@ try {
     assert.deepEqual(await p.locator(".mode").boundingBox(), switchBounds);
     await p.click(".mode");
     await p.waitForSelector("#home");
+    assert.deepEqual(await logo.boundingBox(), logoBounds);
+    assert.equal(await logo.evaluate((el) => el.inert), false);
   }
   await p.hover("nav a:nth-child(2)");
   assert.equal(await p.locator(".cursor-ring[data-visible]").count(), 0);
@@ -396,8 +429,29 @@ try {
     await p.locator(".mode").evaluate((el) => getComputedStyle(el).cursor),
     "pointer",
   );
-  await p.click(".mode");
-  await p.waitForSelector("#home");
+  // A direct recruiter visit starts with no logo flash. Both directions animate
+  // only when switching views, including on a compact header.
+  const mark = p.locator(".logo");
+  assert.ok(
+    await mark.evaluate((el) => el.inert && !el.getAnimations().length),
+  );
+  for (const width of [1366, 390]) {
+    await p.setViewportSize({ width, height: 768 });
+    for (const recruiter of [false, true]) {
+      await p.click(".mode");
+      await p.waitForFunction(() =>
+        document
+          .querySelector(".logo")
+          .getAnimations()
+          .some((animation) => animation.transitionProperty === "translate"),
+      );
+      await mark.evaluate((el) =>
+        Promise.all(el.getAnimations().map((animation) => animation.finished)),
+      );
+      assert.equal(await mark.isVisible(), !recruiter);
+      assert.equal(await mark.evaluate((el) => el.inert), recruiter);
+    }
+  }
   await p.goto(server.resolvedUrls.local[0] + "?legacy=1#stack");
   await p.waitForSelector("#skills");
   assert.equal(new URL(p.url()).hash, "#skills");

@@ -201,7 +201,7 @@ function Header({ night, toggle, recruiter, menuOpen, setMenuOpen }) {
       if (e.key === "Tab" && headerRef.current) {
         const focusables = [
           ...headerRef.current.querySelectorAll(
-            'a[href], button:not([disabled]):not([style*="visibility: hidden"])',
+            "a[href], button:not([disabled])",
           ),
         ].filter((el) => el.getClientRects().length > 0);
         if (!focusables.length) return;
@@ -243,6 +243,7 @@ function Header({ night, toggle, recruiter, menuOpen, setMenuOpen }) {
       >
         <a
           className="logo"
+          inert={recruiter}
           href="#home"
           aria-label="Home"
           onClick={() => setMenuOpen(false)}
@@ -268,6 +269,18 @@ function Header({ night, toggle, recruiter, menuOpen, setMenuOpen }) {
           </nav>
         )}
         <div className="tools">
+          {!recruiter && (
+            <button
+              className="menu"
+              ref={menu}
+              aria-label={open ? "Close menu" : "Menu"}
+              aria-controls="primary-nav"
+              aria-expanded={open}
+              onClick={() => setMenuOpen(!open)}
+            >
+              <IconSwap active={open} first={<Menu />} second={<X />} />
+            </button>
+          )}
           <a
             href={recruiter ? "#home" : "#recruiter"}
             className="mode"
@@ -284,17 +297,6 @@ function Header({ night, toggle, recruiter, menuOpen, setMenuOpen }) {
             )}
           </a>
           <Theme night={night} toggle={toggle} />
-          <button
-            className="menu"
-            style={recruiter ? { visibility: "hidden" } : undefined}
-            ref={menu}
-            aria-label={open ? "Close menu" : "Menu"}
-            aria-controls="primary-nav"
-            aria-expanded={open}
-            onClick={() => setMenuOpen(!open)}
-          >
-            <IconSwap active={open} first={<Menu />} second={<X />} />
-          </button>
         </div>
       </header>
     </>
