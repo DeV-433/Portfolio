@@ -265,6 +265,7 @@ html[data-menu-open] .status i::after {
 .intro > *,
 .profile,
 .notebook p,
+.step-detail,
 .readout > div,
 #journey article > div {
   animation: enter 0.72s cubic-bezier(0.18, 0.8, 0.22, 1) backwards;
@@ -427,8 +428,16 @@ html[data-menu-open] .status i::after {
   isolation: isolate;
   overflow: hidden;
   padding: clamp(20px, 3.5vw, 70px);
-  background: var(--surface);
+  background:
+    radial-gradient(ellipse at 90% 0%, #c6f4cf, transparent 60%),
+    radial-gradient(ellipse at 10% 100%, #3aa9b6, transparent 65%),
+    linear-gradient(135deg, #1d4f7a, #7bd9b8);
   border-radius: 24px;
+}
+.dark .panel {
+  background:
+    radial-gradient(ellipse at 10% 100%, #3aa9b6, transparent 68%),
+    linear-gradient(135deg, #0d2447, #1d4f7a);
 }
 .card {
   position: relative;

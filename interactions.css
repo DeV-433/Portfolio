@@ -62,6 +62,11 @@
 .slide-links span {
   position: absolute;
   inset-block: 4px;
+  left: 0;
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.25s ease-out,
+    opacity 0.16s;
   background: var(--paper);
   box-shadow: var(--raised);
   border-radius: 28px;
@@ -835,8 +840,8 @@ header .mode {
   animation-play-state: running, paused;
 }
 .welcome + .app .personal {
-  animation-delay: 0.91s, 1.53s;
-  animation-duration: 0.59s, 5.8s;
+  animation-delay: 0.56s, 1.05s;
+  animation-duration: 0.45s, 5.8s;
 }
 
 /* The curved upper edge sits over the previous section's surface. */
@@ -1406,7 +1411,7 @@ html[data-scrollbar-drag] .cursor-ring {
   }
 }
 
-/* Hide the system pointer on the main view while the spring follower is visible (restore on scrollbar drag). */
+/* Hide the system pointer on the main view while the cursor ring is visible (restore on scrollbar drag). */
 html[data-custom-cursor]:not([data-scrollbar-drag]),
 html[data-custom-cursor]:not([data-scrollbar-drag]) * {
   cursor: none !important;

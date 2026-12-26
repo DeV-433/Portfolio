@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { motion, useSpring } from "motion/react";
 import preset from "./aurora.json";
 import "./icon-swap.css";
 
@@ -153,11 +152,13 @@ export function SlideLinks({ active, labels, close }) {
           </a>
         );
       })}
-      <motion.span
+      <span
         aria-hidden="true"
-        initial={false}
-        animate={position}
-        transition={{ type: "spring", stiffness: 440, damping: 34 }}
+        style={{
+          transform: `translateX(${position.left}px)`,
+          width: position.width,
+          opacity: position.opacity,
+        }}
       />
     </div>
   );
@@ -207,16 +208,16 @@ export function CopyMark({ copied }) {
   );
 }
 
-const spring = { stiffness: 380, damping: 31, mass: 0.55 };
-
 export function CursorFollower() {
   const ring = useRef(null);
-  const x = useSpring(0, spring);
-  const y = useSpring(0, spring);
-
   useEffect(() => {
     const el = ring.current;
-    const media = matchMedia(pointerQuery);
+    let frame = 0;
+    let x, y;
+    function paint() {
+      frame = 0;
+      el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    }
     function hide() {
       el.removeAttribute("data-visible");
       el.removeAttribute("data-hover");
@@ -225,14 +226,15 @@ export function CursorFollower() {
     }
     function move(event) {
       if (event.pointerType !== "mouse") return hide();
+      x = event.clientX;
+      y = event.clientY;
       if (!el.hasAttribute("data-visible")) {
-        x.jump(event.clientX);
-        y.jump(event.clientY);
+        paint();
         el.dataset.visible = "";
         document.documentElement.dataset.customCursor = "";
-      } else {
-        x.set(event.clientX);
-        y.set(event.clientY);
+        over(event);
+      } else if (!frame) {
+        frame = requestAnimationFrame(paint);
       }
     }
     function over(event) {
@@ -250,37 +252,22 @@ export function CursorFollower() {
       if (event.type === "pointerdown" && event.button !== 0) return;
       el.toggleAttribute("data-down", event.type === "pointerdown");
     }
-    let controller;
-    function sync() {
-      controller?.abort();
-      hide();
-      if (!media.matches) return;
-      controller = new AbortController();
-      const options = { signal: controller.signal, passive: true };
-      document.addEventListener("pointermove", move, options);
-      document.addEventListener("pointerover", over, options);
-      document.addEventListener("pointerdown", press, options);
-      document.addEventListener("pointerup", press, options);
-      document.addEventListener("pointercancel", hide, options);
-      document.documentElement.addEventListener("pointerleave", hide, options);
-      window.addEventListener("blur", hide, options);
-    }
-    sync();
-    media.addEventListener("change", sync);
+    const controller = new AbortController();
+    const options = { signal: controller.signal, passive: true };
+    document.addEventListener("pointermove", move, options);
+    document.addEventListener("pointerover", over, options);
+    document.addEventListener("pointerdown", press, options);
+    document.addEventListener("pointerup", press, options);
+    document.addEventListener("pointercancel", hide, options);
+    document.documentElement.addEventListener("pointerleave", hide, options);
+    window.addEventListener("blur", hide, options);
     return () => {
-      controller?.abort();
-      delete document.documentElement.dataset.customCursor;
-      media.removeEventListener("change", sync);
+      controller.abort();
+      cancelAnimationFrame(frame);
+      hide();
     };
-  }, [x, y]);
-  return (
-    <motion.div
-      className="cursor-ring"
-      aria-hidden="true"
-      ref={ring}
-      style={{ x, y }}
-    />
-  );
+  }, []);
+  return <div className="cursor-ring" aria-hidden="true" ref={ring} />;
 }
 
 // Desktop-only overlay scrollbar: reveals near the right edge and expands while hovered/dragged.

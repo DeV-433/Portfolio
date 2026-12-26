@@ -1,5 +1,5 @@
 import Welcome, { firstLanding, Mark, Name } from "./Welcome";
-import { useState, useEffect, useMemo, useRef } from "react";
+import { memo, useState, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import {
@@ -28,7 +28,6 @@ import {
   GitBranch,
 } from "lucide-react";
 import { siGithub, siX } from "simple-icons";
-import { MotionConfig } from "motion/react";
 import Personal from "./Personal";
 import Work, { demo, source } from "./Work";
 import fallbackActivity from "./activity.json";
@@ -561,13 +560,13 @@ function Journey() {
     </section>
   );
 }
-const formatDate = (date) =>
-  new Date(date + "T00:00:00Z").toLocaleDateString("en-GB", {
-    timeZone: "UTC",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+const calendarDate = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "UTC",
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
+const formatDate = (date) => calendarDate.format(new Date(date + "T00:00:00Z"));
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 function isValidActivity(data) {
   return (
@@ -590,15 +589,15 @@ function isValidActivity(data) {
     )
   );
 }
-function Calendar({ activity }) {
+const Calendar = memo(function Calendar({ activity }) {
   const { days, total } = activity;
   const [selectedDate, selectDate] = useState(null);
-  const { dayMap, months, through } = useMemo(() => {
+  const { dayMap, months, through, cells } = useMemo(() => {
     const map = new Map();
     const labels = [];
     for (let i = 0; i < days.length; i++) {
       const entry = days[i];
-      map.set(entry[0], entry);
+      map.set(entry[0], i);
       if (entry[0].endsWith("-01") && i < days.length - 16) {
         labels.push({
           date: entry[0],
@@ -609,11 +608,23 @@ function Calendar({ activity }) {
     }
     return {
       dayMap: map,
+      // Keep the year grid stable as the pointer moves between days.
+      cells: days.map(([date, , level]) => (
+        <i key={date} data-date={date} className={"lv" + level} />
+      )),
       months: labels,
       through: formatDate(days.at(-1)[0]),
     };
   }, [days]);
-  const day = selectedDate ? dayMap.get(selectedDate) : null;
+  const index = dayMap.get(selectedDate);
+  const day = days[index];
+  const grid = useRef(null);
+  useLayoutEffect(() => {
+    if (index === undefined) return;
+    const cell = grid.current.children[index];
+    cell.classList.add("chosen");
+    return () => cell.classList.remove("chosen");
+  }, [index, days]);
   const select = (entry) => selectDate(entry ? entry[0] : null);
   const weeks = Math.ceil(days.length / 7);
   const caption = day
@@ -656,7 +667,7 @@ function Calendar({ activity }) {
           }[e.key];
           if (delta) {
             e.preventDefault();
-            const current = day ? days.indexOf(day) : days.length - 1;
+            const current = index ?? days.length - 1;
             select(
               days[Math.min(days.length - 1, Math.max(0, current + delta))],
             );
@@ -676,6 +687,7 @@ function Calendar({ activity }) {
         </div>
         <div
           className="heatmap"
+          ref={grid}
           onPointerOver={(e) => {
             const date = e.target?.dataset?.date;
             if (date) selectDate(date);
@@ -685,13 +697,7 @@ function Calendar({ activity }) {
             if (date) selectDate(date);
           }}
         >
-          {days.map((d) => (
-            <i
-              key={d[0]}
-              data-date={d[0]}
-              className={"lv" + d[2] + (day === d ? " chosen" : "")}
-            />
-          ))}
+          {cells}
         </div>
       </div>
       <div className="line">
@@ -700,7 +706,7 @@ function Calendar({ activity }) {
       </div>
     </div>
   );
-}
+});
 function Activity({ activity }) {
   return (
     <section className="block" id="activity">
@@ -927,8 +933,7 @@ function App() {
   const customCursor = useMediaQuery(pointerQuery);
   const finePointer = useMediaQuery("(min-width: 721px) and (pointer: fine)");
   const [liveActivity, setActivity] = useState(fallbackActivity);
-  const [hash, route] = useState(location.hash);
-  const recruiter = hash === "#recruiter";
+  const [recruiter, route] = useState(location.hash === "#recruiter");
   const [theme, set] = useState(readStoredTheme);
   const night = theme ? theme === "dark" : recruiter;
   const nightRef = useRef(night);
@@ -984,7 +989,7 @@ function App() {
     return () => controller.abort();
   }, []);
   useEffect(() => {
-    const change = () => route(location.hash);
+    const change = () => route(location.hash === "#recruiter");
     window.addEventListener("hashchange", change);
     return () => window.removeEventListener("hashchange", change);
   }, []);
@@ -1001,7 +1006,7 @@ function App() {
     return observeReveals();
   }, [recruiter]);
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       {welcome && <Welcome finish={setWelcome} />}
       <div className={"app" + (night ? " dark" : "")} inert={welcome}>
         <a className="skip-link" href={recruiter ? "#main" : "#home"}>
@@ -1018,7 +1023,7 @@ function App() {
               <Hero activity={liveActivity} />
               <About />
               <Skills />
-              <Work night={night} />
+              <Work />
               <Journey />
               <Activity activity={liveActivity} />
             </>
@@ -1026,7 +1031,7 @@ function App() {
         </main>
         {!recruiter && <Contact inert={menuOpen} />}
       </div>
-    </MotionConfig>
+    </>
   );
 }
 // Preserve links shared before the move to hash-based navigation.

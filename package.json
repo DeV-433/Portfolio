@@ -15,9 +15,7 @@
   "dependencies": {
     "@fontsource-variable/inter-tight": "^5.3.1",
     "@fontsource-variable/manrope": "^5.3.2",
-    "@paper-design/shaders-react": "^0.0.84",
     "lucide-react": "^1.94.0",
-    "motion": "^15.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "simple-icons": "^16.41.0"

@@ -47,7 +47,6 @@ export function Name() {
 
 export default function Welcome({ finish }) {
   const name = useRef(null);
-  const percent = useRef(null);
   useLayoutEffect(() => {
     document.documentElement.dataset.welcome = "";
     try {
@@ -107,28 +106,13 @@ export default function Welcome({ finish }) {
     const onMotion = () => {
       if (reduced.matches) skip();
     };
-    const timer = setTimeout(skip, 1500);
-    const begin = performance.now();
-    let frame;
-    let lastValue = 0;
-    const percentText = percent.current?.firstChild;
-    function count(now) {
-      const progress = Math.min(1, Math.max(0, (now - begin) / 950));
-      const value = Math.floor(100 * progress);
-      if (value !== lastValue && percentText) {
-        lastValue = value;
-        percentText.nodeValue = String(value).padStart(3, "0");
-      }
-      if (progress < 1) frame = requestAnimationFrame(count);
-    }
-    frame = requestAnimationFrame(count);
+    const timer = setTimeout(skip, 1050);
     window.addEventListener("keydown", onKey);
     window.addEventListener("hashchange", skip);
     reduced.addEventListener("change", onMotion);
     return () => {
       delete document.documentElement.dataset.welcome;
       clearTimeout(timer);
-      cancelAnimationFrame(frame);
       if (measureFrame) cancelAnimationFrame(measureFrame);
       observer.disconnect();
       window.removeEventListener("resize", schedulePosition);
@@ -162,7 +146,6 @@ export default function Welcome({ finish }) {
           </div>
           <div className="meter">
             <i />
-            <span ref={percent}>000</span>%
           </div>
         </div>
       </div>

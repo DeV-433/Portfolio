@@ -1,24 +1,10 @@
-import { lazy, Suspense, useEffect, useState, useRef } from "react";
+import { useState } from "react";
 import {
   FolderGit2,
   MessagesSquare,
   Workflow,
   ArrowUpRight,
 } from "lucide-react";
-import { motion, useInView, useReducedMotion } from "motion/react";
-import aurora from "./aurora.json";
-const loadMeshGradient = () =>
-  import("@paper-design/shaders-react").then((m) => ({
-    default: m.MeshGradient,
-  }));
-const MeshGradient = lazy(loadMeshGradient);
-const meshStyle = {
-  position: "absolute",
-  inset: 0,
-  width: "100%",
-  height: "100%",
-};
-const darkAuroraColors = aurora.colors.slice(0, 3);
 export const source = "https://github.com/sreenivasivbieb/Team_Tajmahal";
 export const demo = "https://teamtajmahal.vercel.app/";
 const steps = [
@@ -41,33 +27,9 @@ const steps = [
     "React · LLM inference · AWS EC2",
   ],
 ];
-export default function Work({ night }) {
+export default function Work() {
   const [index, set] = useState(0);
   const [Icon, title, body, tags] = steps[index];
-  const panel = useRef();
-  const visible = useInView(panel);
-  const near = useInView(panel, { once: true, margin: "400px" });
-  const reduced = useReducedMotion();
-  const [webgl, setWebgl] = useState(false);
-  useEffect(() => {
-    const enable = () =>
-      setWebgl(!!document.createElement("canvas").getContext("webgl2"));
-    if (near) return enable();
-    let idle;
-    const timer = setTimeout(() => {
-      const warm = () => loadMeshGradient().then(enable);
-      idle = window.requestIdleCallback
-        ? requestIdleCallback(warm, { timeout: 2000 })
-        : setTimeout(warm, 200);
-    }, 1700);
-    return () => {
-      clearTimeout(timer);
-      if (idle)
-        window.cancelIdleCallback
-          ? cancelIdleCallback(idle)
-          : clearTimeout(idle);
-    };
-  }, [near]);
   return (
     <section id="work" className="block">
       <div className="label">03　/　Featured project</div>
@@ -96,18 +58,7 @@ export default function Work({ night }) {
             </a>
           </div>
         </div>
-        <div className="panel" ref={panel}>
-          {webgl && (
-            <Suspense fallback={null}>
-              <MeshGradient
-                style={meshStyle}
-                minPixelRatio={1}
-                maxPixelCount={400000}
-                colors={night ? darkAuroraColors : aurora.colors}
-                speed={visible && !reduced ? aurora.speed : 0}
-              />
-            </Suspense>
-          )}
+        <div className="panel">
           <div className="card">
             <div className="steps">
               {steps.map((s, i) => (
@@ -120,17 +71,12 @@ export default function Work({ night }) {
                 </button>
               ))}
             </div>
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              aria-live="polite"
-            >
+            <div className="step-detail" key={index} aria-live="polite">
               <Icon size={32} />
               <h3>{title}</h3>
               <p>{body}</p>
               <strong>{tags}</strong>
-            </motion.div>
+            </div>
           </div>
         </div>
       </div>
