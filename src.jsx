@@ -461,6 +461,14 @@ const groupedInventory = groups.map(([name, Icon], group) => ({
 function Skills() {
   const [selected, pick] = useState(0);
   const [preview, show] = useState(null);
+  const readout = useRef(null);
+  const stacked = useMediaQuery("(max-width: 1020px)");
+  const [inline, setInline] = useState(false);
+  function selectSkill(index) {
+    // When the summary has scrolled behind the header, keep feedback near the tap.
+    setInline(stacked && readout.current.getBoundingClientRect().top < 88);
+    pick(index);
+  }
   const current = preview ?? selected;
   const { name, item, Icon } = inventory[current];
   return (
@@ -470,7 +478,7 @@ function Skills() {
         <div>
           <h2>Tech stack</h2>
           <p>Select a technology to see how I use it.</p>
-          <div className="readout">
+          <div className="readout" ref={readout}>
             <div key={current} aria-live="polite" aria-atomic="true">
               <small>
                 <Icon size={18} />
@@ -483,7 +491,7 @@ function Skills() {
               aria-label="Pick a random skill"
               title="Random skill"
               onClick={() =>
-                pick(
+                selectSkill(
                   (selected +
                     1 +
                     Math.floor(Math.random() * (inventory.length - 1))) %
@@ -496,7 +504,7 @@ function Skills() {
           </div>
         </div>
         <div className="keys">
-          {groupedInventory.map(({ name, Icon, items }) => (
+          {groupedInventory.map(({ name, Icon, items }, group) => (
             <div key={name}>
               <strong>
                 <Icon size={16} />
@@ -513,12 +521,17 @@ function Skills() {
                     onPointerLeave={() => show(null)}
                     onFocus={() => show(skill.index)}
                     onBlur={() => show(null)}
-                    onClick={() => pick(skill.index)}
+                    onClick={() => selectSkill(skill.index)}
                   >
                     {skill.item}
                   </button>
                 ))}
               </div>
+              {stacked && inline && inventory[selected].group === group && (
+                <p className="skill-description" aria-hidden="true">
+                  {descriptions[selected]}
+                </p>
+              )}
             </div>
           ))}
         </div>

@@ -1233,11 +1233,6 @@ header .logo::before,
       visibility 0s linear 0s;
   }
 }
-@media (max-width: 720px) {
-  #skills .columns > div:first-child {
-    padding-top: 12px;
-  }
-}
 
 /* Custom desktop-only overlay scrollbar: appears near right edge and expands when selected. */
 @media (min-width: 721px) and (pointer: fine) {

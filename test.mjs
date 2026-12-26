@@ -145,6 +145,46 @@ try {
   await p.click('nav a[href="#skills"]');
   await p.click(".keys button:nth-child(2)");
   assert.equal(await p.innerText(".readout h3"), "C++");
+  // Reproduce the mobile scroll position where the readout covered the Data row.
+  const dataSkill = p.getByRole("button", { name: "MySQL", exact: true });
+  await dataSkill.evaluate((el) => {
+    window.scrollBy(0, el.getBoundingClientRect().top - 280);
+  });
+  assert.ok(
+    await dataSkill.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return [2, rect.height / 2, rect.height - 2].every((y) =>
+        el.contains(
+          document.elementFromPoint(rect.left + rect.width / 2, rect.top + y),
+        ),
+      );
+    }),
+  );
+  await dataSkill.click();
+  assert.equal(
+    await p.innerText(".skill-description"),
+    await p.innerText(".readout p"),
+  );
+
+  const backgrounds = () =>
+    p.evaluate(() =>
+      [document.body, document.querySelector(".app")].map(
+        (el) => getComputedStyle(el).backgroundColor,
+      ),
+    );
+  const portfolioDark = await backgrounds();
+  await p.click(".mode");
+  await p.waitForSelector(".profile");
+  assert.deepEqual(await backgrounds(), ["rgb(0, 0, 0)", "rgb(0, 0, 0)"]);
+  await p.click(".theme");
+  assert.deepEqual(await backgrounds(), [
+    "rgb(249, 252, 252)",
+    "rgb(249, 252, 252)",
+  ]);
+  await p.click(".theme");
+  await p.click(".mode");
+  await p.waitForSelector("#home");
+  assert.deepEqual(await backgrounds(), portfolioDark);
   for (const selector of [".notebook", ".card"]) {
     const panel = p.locator(selector);
     const height = (await panel.boundingBox()).height;

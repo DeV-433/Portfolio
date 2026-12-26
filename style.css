@@ -32,6 +32,11 @@ html.dark {
 html.dark body {
   background: #080f15;
 }
+html.dark body:has(.profile),
+.app.dark:has(.profile) {
+  --paper: #000;
+  background: var(--paper);
+}
 .skip-link {
   position: fixed;
   top: 12px;
@@ -760,6 +765,12 @@ footer .email {
   html[data-menu-open] {
     overflow: hidden;
   }
+  #skills .keys .skill-description {
+    margin-top: 14px;
+    border-left: 2px solid var(--accent);
+    padding-left: 12px;
+    line-height: 1.5;
+  }
   .readout {
     min-height: 168px;
   }
@@ -895,23 +906,8 @@ footer .email {
   }
 }
 @media (max-width: 720px) {
-  #skills .columns > div:first-child {
-    position: sticky;
-    top: 68px;
-    z-index: 1;
-    background: var(--surface);
-    padding: 14px 0;
-  }
-  #skills .columns > div:first-child::after {
-    content: "";
-    position: absolute;
-    inset: 100% 0 auto;
-    height: 14px;
-    pointer-events: none;
-    background: linear-gradient(var(--surface), transparent);
-  }
   #skills .columns {
-    display: block;
+    gap: 22px;
   }
   #skills h2 {
     font-size: 39px;
@@ -920,8 +916,8 @@ footer .email {
     margin-top: 6px;
     font-size: 15px;
   }
-  .readout {
-    margin-top: 15px;
+  #skills .columns .readout {
+    margin-top: 16px;
     padding: 16px;
     min-height: 147px;
   }
@@ -932,17 +928,6 @@ footer .email {
   .readout button {
     top: 12px;
     right: 15px;
-  }
-  .keys button {
-    scroll-margin-top: 330px;
-  }
-}
-@media (max-height: 560px) {
-  #skills .columns > div:first-child::after {
-    display: none;
-  }
-  #skills .columns > div:first-child {
-    position: static;
   }
 }
 @keyframes unfold {
