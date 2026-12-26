@@ -552,9 +552,6 @@ header .mode {
     width: 122px;
     min-width: 122px;
   }
-  .profile .identity {
-    gap: 12px;
-  }
 }
 
 /* One rest position shared by pointer, touch and keyboard presses. */
@@ -565,7 +562,7 @@ header .mode {
     .keys button,
     .readout button,
     .base .socials a,
-    .profile .identity .socials a,
+    .profile .socials a,
     .profile .actions > a:last-child,
     .profile .email button,
     .ghost,
@@ -587,10 +584,10 @@ header .mode {
 .app .keys button:focus-visible {
   outline: 2px solid currentColor;
 }
-.app :is(.base, .identity) .socials {
+.app :is(.base, .profile) .socials {
   gap: 14px;
 }
-.app :is(.base, .identity) .socials a,
+.app :is(.base, .profile) .socials a,
 .profile .email button {
   height: 38px;
   width: 38px;
@@ -622,7 +619,7 @@ header .mode {
     .tools > *,
     .btn,
     .base a,
-    .identity a,
+    .profile .socials a,
     .profile .actions > a,
     .email button,
     .profile .links a,
@@ -676,7 +673,7 @@ header .mode {
     :is(
       .tools .menu,
       .base a,
-      .identity a,
+      .profile .socials a,
       .email button,
       .readout button
     ):hover {
@@ -702,7 +699,7 @@ header .mode {
     .tools > *,
     .btn,
     .base a,
-    .identity a,
+    .profile .socials a,
     .profile .actions > a,
     .email button,
     .profile .links a,
@@ -727,7 +724,7 @@ header .mode {
     .tools .theme,
     .tools .menu,
     .base a,
-    .identity a,
+    .profile .socials a,
     .email button,
     .readout button
   ):active {
@@ -835,14 +832,156 @@ header .mode {
   .calendar .graph {
     padding: 12px;
   }
-  .profile .actions {
-    gap: 14px;
-  }
-  .profile .actions > a:last-child {
-    padding-inline: 10px;
-  }
   .bio-tabs {
     margin-top: 14px;
+  }
+}
+/* Phone layout keeps the primary actions within thumb reach and gives
+   the project and contact details the full reading width. */
+@media (max-width: 720px) {
+  .profile {
+    padding: 80px 0 calc(28px + env(safe-area-inset-bottom));
+    line-height: 1.55;
+  }
+  .profile h1 {
+    font-size: clamp(32px, 9.5vw, 42px);
+  }
+  .profile .identity p {
+    margin: 6px 0 0;
+    color: var(--accent);
+    font-weight: 650;
+  }
+  .profile .summary {
+    margin: 14px 0 0;
+    text-wrap: pretty;
+  }
+  .profile .actions {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px clamp(10px, 4vw, 20px);
+    margin-top: 18px;
+  }
+  .app .profile .socials {
+    gap: clamp(6px, 2vw, 12px);
+  }
+  .app .profile .socials a,
+  .profile .email button {
+    width: 44px;
+    height: 44px;
+  }
+  .profile .btn,
+  .profile .links a {
+    height: 44px;
+    padding-inline: 8px;
+    border-radius: 14px;
+  }
+  .profile .email {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+    font-size: clamp(13px, 3.7vw, 15px);
+  }
+  .profile .email a {
+    min-height: 44px;
+  }
+  .profile .email span {
+    right: 0;
+    font-size: 12px;
+    color: var(--accent);
+  }
+  .profile .brief {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    margin-top: 22px;
+  }
+  .brief section {
+    padding-block: 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .profile h2 {
+    font-size: 14px;
+    margin-bottom: 9px;
+  }
+  .brief section > strong {
+    display: block;
+    font-size: 16px;
+    line-height: 1.35;
+    letter-spacing: -0.025em;
+  }
+  .brief p {
+    margin: 6px 0 0;
+    text-wrap: pretty;
+  }
+  .profile .links {
+    gap: 12px;
+  }
+  .profile .links a {
+    flex: 1;
+    font-size: 14px;
+  }
+  .profile .profile-skills {
+    padding-top: 8px;
+  }
+  .profile-skills h2 {
+    margin: 0;
+  }
+  .profile-skills a {
+    min-height: 44px;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .profile-skills p {
+    display: grid;
+    grid-template-columns: 7em 1fr;
+    gap: 10px;
+    margin: 8px 0 0;
+  }
+  .profile-skills p strong {
+    margin: 0;
+  }
+  .profile .calendar .line a {
+    min-height: 44px;
+  }
+  .profile .calendar {
+    margin-top: 0;
+    padding-top: 8px;
+    border: none;
+  }
+  .profile .graph {
+    margin: 10px 0;
+  }
+  @media (min-width: 650px) {
+    .profile .actions {
+      grid-template-columns: auto auto 1fr;
+      gap: 14px;
+    }
+    .app .profile .socials {
+      gap: 6px;
+    }
+    .profile .email {
+      grid-column: auto;
+      justify-content: end;
+      font-size: 14px;
+    }
+    .profile .email a svg {
+      display: none;
+    }
+    .profile .btn,
+    .profile .links a {
+      flex: none;
+      padding-inline: 14px;
+    }
+  }
+  @media (max-width: 360px) {
+    .profile .btn,
+    .profile .links a {
+      font-size: 13px;
+      gap: 5px;
+    }
+    .profile-skills p {
+      font-size: 13px;
+    }
   }
 }
 @keyframes float-profile {
@@ -1212,61 +1351,50 @@ header .logo::before,
     background: var(--surface);
   }
 }
-.menu-backdrop {
-  display: none;
-}
+/* Filter the actual page beneath the mobile navigation. Keep fixed controls
+   and the cursor outside the filtered stacking context. */
 @media (max-width: 1020px) {
-  .menu-backdrop {
-    display: block;
-    position: fixed;
-    inset: 0;
-    z-index: 9;
-    pointer-events: none;
-    background: rgba(249, 252, 252, 0.9);
-    background:
-      radial-gradient(
-        ellipse 85% 50% at 85% 12%,
-        color-mix(in srgb, var(--accent) 12%, transparent),
-        transparent 68%
-      ),
-      color-mix(in srgb, var(--paper) 90%, transparent);
-    -webkit-backdrop-filter: blur(20px) saturate(1.35);
-    backdrop-filter: blur(20px) saturate(1.35);
-    opacity: 0;
-    visibility: hidden;
+  .page-content {
     transition:
-      opacity 0.32s cubic-bezier(0.4, 0, 0.2, 1),
-      visibility 0s linear 0.32s;
+      filter 260ms ease,
+      opacity 260ms ease;
   }
-  .app.dark .menu-backdrop {
-    background: rgba(6, 9, 12, 0.88);
-    background:
-      radial-gradient(
-        ellipse 85% 50% at 85% 12%,
-        color-mix(in srgb, var(--accent) 12%, transparent),
-        transparent 68%
-      ),
-      color-mix(in srgb, var(--paper) 90%, transparent);
+  .page-content[inert] {
+    filter: blur(clamp(36px, 10vw, 56px)) saturate(1.6);
+    opacity: 0.46;
   }
-  /* Subtle etched-glass grain layered over the blur without extra filter passes. */
-  .menu-backdrop::after {
+  .dark .page-content[inert] {
+    opacity: 0.72;
+  }
+  /* A single small, tiled grain sits on the glass, above the defocused page. */
+  nav::before {
     content: "";
     position: absolute;
     inset: 0;
     pointer-events: none;
+    background: url("./frost.svg") repeat;
     opacity: 0.065;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-size: 160px 160px;
   }
-  .app.dark .menu-backdrop::after {
-    opacity: 0.085;
+  nav.open {
+    --accent: #00413d;
   }
-  .menu-backdrop.open {
-    opacity: 1;
-    visibility: visible;
-    transition:
-      opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-      visibility 0s linear 0s;
+  .dark nav.open {
+    --accent: #a1ffdf;
+  }
+  html[data-menu-open] .personal {
+    animation-play-state: paused;
+  }
+  html[data-menu-open] .custom-scrollbar {
+    display: none;
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    nav::before {
+      content: none;
+    }
+    .app .page-content[inert] {
+      filter: none;
+      opacity: 0;
+    }
   }
 }
 

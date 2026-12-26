@@ -711,6 +711,14 @@ footer .email {
   font-weight: 700;
   color: var(--accent);
 }
+@media (min-width: 721px) {
+  .profile-skills .line {
+    display: contents;
+  }
+  .profile-skills p strong {
+    margin-right: 0.65em;
+  }
+}
 .profile .calendar {
   margin-top: 34px;
   padding-top: 30px;
@@ -886,21 +894,6 @@ footer .email {
   }
   .foot .socials {
     width: 100%;
-  }
-  .profile .brief {
-    grid-template-columns: 1fr;
-    gap: 32px;
-  }
-  .profile .actions {
-    font-size: 13px;
-  }
-  .profile .email {
-    order: 3;
-    width: 100%;
-  }
-  .identity {
-    flex-direction: column;
-    align-items: start;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1100,9 +1093,6 @@ footer {
   }
   .mode svg {
     display: none;
-  }
-  .profile .summary {
-    margin-top: 14px;
   }
   .intro p {
     font-size: 16px;

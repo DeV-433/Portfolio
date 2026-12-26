@@ -62,7 +62,7 @@ const socials = [
   ],
   ["X", "https://x.com/devanshu71", siX.path],
 ];
-function Socials() {
+function Socials({ includeEmail = true }) {
   return (
     <div className="socials">
       {socials.map(([name, url, path]) => (
@@ -78,9 +78,11 @@ function Socials() {
           </svg>
         </a>
       ))}
-      <a href={"mailto:" + email} aria-label="Email">
-        <Mail />
-      </a>
+      {includeEmail && (
+        <a href={"mailto:" + email} aria-label="Email">
+          <Mail />
+        </a>
+      )}
     </div>
   );
 }
@@ -233,10 +235,6 @@ function Header({ night, toggle, recruiter, menuOpen, setMenuOpen }) {
         <i />
         <i />
       </div>
-      <div
-        className={"menu-backdrop" + (open ? " open" : "")}
-        aria-hidden="true"
-      />
       <header
         ref={headerRef}
         className={(stuck ? "solid" : "") + (open ? " open" : "")}
@@ -763,13 +761,16 @@ function Activity({ activity }) {
     </section>
   );
 }
-function Email() {
+function Email({ icon = false }) {
   const [copied, set] = useState(false);
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
   return (
     <div className="email" data-copied={copied}>
-      <a href={"mailto:" + email}>{email}</a>
+      <a href={"mailto:" + email}>
+        {icon && <Mail size={17} />}
+        {email}
+      </a>
       <button
         aria-label="Copy email"
         onClick={async () => {
@@ -789,9 +790,9 @@ function Email() {
     </div>
   );
 }
-function Contact({ inert }) {
+function Contact() {
   return (
-    <footer id="contact" inert={inert}>
+    <footer id="contact">
       <Currents />
       <div className="label">06　/　Contact</div>
       <h2>Let’s talk.</h2>
@@ -821,6 +822,36 @@ function Contact({ inert }) {
   );
 }
 function Recruiter({ activity }) {
+  const mobile = useMediaQuery("(max-width: 720px)");
+  const leetcode = (
+    <a
+      href="https://leetcode.com/u/DevanshuV79"
+      target="_blank"
+      rel="noreferrer"
+    >
+      LeetCode ↗
+    </a>
+  );
+  const project = (
+    <section>
+      <h2>Selected project</h2>
+      <strong>Codrix.ai · Code intelligence</strong>
+      <p>
+        Built a code index for 36 languages using tree-sitter and Jina
+        embeddings. Developed a retrieval agent on Amazon Bedrock, a Go
+        streaming API on EC2, and a tool for generating editable architecture,
+        sequence and ER diagrams.
+      </p>
+      <div className="links">
+        <a href={demo} target="_blank" rel="noreferrer">
+          Live demo ↗
+        </a>
+        <a href={source} target="_blank" rel="noreferrer">
+          Source code ↗
+        </a>
+      </div>
+    </section>
+  );
   return (
     <article className="profile">
       <div className="line identity">
@@ -828,7 +859,7 @@ function Recruiter({ activity }) {
           <h1>Devanshu Verma</h1>
           <p>AI Engineer · Raipur, India</p>
         </div>
-        <Socials />
+        {!mobile && <Socials />}
       </div>
       <p className="summary">
         I build retrieval systems, AI agents and backend services. I am seeking
@@ -844,16 +875,12 @@ function Recruiter({ activity }) {
           <FileText size={16} />
           View résumé
         </a>
-        <Email />
-        <a
-          href="https://leetcode.com/u/DevanshuV79"
-          target="_blank"
-          rel="noreferrer"
-        >
-          LeetCode ↗
-        </a>
+        {mobile && <Socials includeEmail={false} />}
+        <Email icon={mobile} />
+        {!mobile && leetcode}
       </div>
       <div className="brief">
+        {mobile && project}
         <section>
           <h2>Education</h2>
           <strong>IIIT Naya Raipur</strong>
@@ -870,30 +897,15 @@ function Recruiter({ activity }) {
             Advanced to the prototype submission phase with Codrix.ai on AWS.
           </p>
         </section>
-        <section>
-          <h2>Selected project</h2>
-          <strong>Codrix.ai · Code intelligence</strong>
-          <p>
-            Built a code index for 36 languages using tree-sitter and Jina
-            embeddings. Developed a retrieval agent on Amazon Bedrock, a Go
-            streaming API on EC2, and a tool for generating editable
-            architecture, sequence and ER diagrams.
-          </p>
-          <div className="links">
-            <a href={demo} target="_blank" rel="noreferrer">
-              Live demo ↗
-            </a>
-            <a href={source} target="_blank" rel="noreferrer">
-              Source code ↗
-            </a>
+        {!mobile && project}
+        <section className="profile-skills">
+          <div className="line">
+            <h2>Technical skills</h2>
+            {mobile && leetcode}
           </div>
-        </section>
-        <section>
-          <h2>Technical skills</h2>
           {groups.map(([name, , items]) => (
             <p key={name}>
-              <strong>{name}　</strong>
-              {items.split("|").join(", ")}
+              <strong>{name}</strong> <span>{items.split("|").join(", ")}</span>
             </p>
           ))}
         </section>
@@ -1062,22 +1074,24 @@ function App() {
         </a>
         {!welcome && finePointer && <Scrollbar />}
         <Header {...{ night, toggle, recruiter, menuOpen, setMenuOpen }} />
-        <main id="main" inert={menuOpen && !recruiter}>
-          {recruiter ? (
-            <Recruiter activity={liveActivity} />
-          ) : (
-            <>
-              {!welcome && customCursor && <CursorFollower />}
-              <Hero activity={liveActivity} />
-              <About />
-              <Skills />
-              <Work />
-              <Journey />
-              <Activity activity={liveActivity} />
-            </>
-          )}
-        </main>
-        {!recruiter && <Contact inert={menuOpen} />}
+        {!recruiter && !welcome && customCursor && <CursorFollower />}
+        <div className="page-content" inert={menuOpen && !recruiter}>
+          <main id="main">
+            {recruiter ? (
+              <Recruiter activity={liveActivity} />
+            ) : (
+              <>
+                <Hero activity={liveActivity} />
+                <About />
+                <Skills />
+                <Work />
+                <Journey />
+                <Activity activity={liveActivity} />
+              </>
+            )}
+          </main>
+          {!recruiter && <Contact />}
+        </div>
       </div>
     </>
   );

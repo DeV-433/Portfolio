@@ -27,6 +27,9 @@ try {
   for (const [width, height] of [
     [1366, 768],
     [390, 844],
+    [412, 915],
+    [650, 375],
+    [667, 375],
     [768, 1024],
     [320, 568],
     [320, 480],
@@ -56,7 +59,25 @@ try {
           .locator("nav")
           .evaluate((el) => el.scrollWidth <= el.clientWidth),
       );
+      const page = p.locator(".page-content");
+      const glass = await page.evaluate((el) => {
+        const { filter, opacity } = getComputedStyle(el);
+        return { inert: el.inert, filter, opacity: Number(opacity) };
+      });
+      assert.ok(glass.inert && glass.opacity > 0);
+      assert.ok(
+        parseFloat(glass.filter.match(/blur\(([\d.]+)px\)/)?.[1]) >= 36,
+      );
+      assert.equal(
+        await p.locator("nav").evaluate((el) => getComputedStyle(el).filter),
+        "none",
+      );
       await p.keyboard.press("Escape");
+      assert.ok(
+        await page.evaluate(
+          (el) => !el.inert && getComputedStyle(el).filter === "none",
+        ),
+      );
     }
     assert.ok(
       await p
@@ -99,6 +120,33 @@ try {
     await blur.waitFor({ state: "detached" });
     await p.click(".mode");
     await p.waitForSelector(".profile");
+    if (width <= 720) {
+      assert.equal(
+        await p.innerText(".brief > section:first-child h2"),
+        "Selected project",
+      );
+      assert.equal(await p.locator('.profile a[href^="mailto:"]').count(), 1);
+      assert.equal(await p.locator(".profile .actions .socials a").count(), 3);
+      const targets = await p
+        .locator(".profile a, .profile button")
+        .evaluateAll((nodes) =>
+          nodes.map((el) => {
+            const { left, right, height } = el.getBoundingClientRect();
+            return {
+              left,
+              right,
+              height,
+              name: el.getAttribute("aria-label") || el.innerText,
+            };
+          }),
+        );
+      for (const target of targets) {
+        assert.ok(
+          target.height >= 44 && target.left >= 0 && target.right <= width,
+          `Invalid mobile target at ${width}px: ${JSON.stringify(target)}`,
+        );
+      }
+    }
     assert.equal(await p.locator(".cursor-ring").count(), 0);
     assert.ok(
       await logo.evaluate(
